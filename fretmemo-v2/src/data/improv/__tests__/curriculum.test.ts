@@ -11,11 +11,15 @@ import {
     isExerciseVerified,
     isModuleComplete,
     isModuleUnlocked,
+    isNonGating,
     practiceLinkPositions,
     type BackingLoopParams,
     type ChoiceQuizParams,
     type PracticeLinkParams,
     type DiagramDrillParams,
+    type ImprovExercise,
+    type ImprovModule,
+    type PatternDrillParams,
     BUILD_STARTS,
     nextImprovExercise,
     dailySession,
@@ -654,5 +658,44 @@ describe("plan F1: the session of the day", () => {
             const own = getImprovModule(current)?.exercises.some((exercise) => exercise.engine === step.exercise.engine);
             if (own) expect(step.moduleId).toBe(current);
         }
+    });
+
+    it("includes a pattern-drill step when a module has one (fingerstyle plan 5.2)", () => {
+        const exercise: ImprovExercise = {
+            id: "fs-test.e1",
+            engine: "pattern-drill",
+            nameKey: "improv.ex.fs-test.e1.name",
+            descKey: "improv.ex.fs-test.e1.desc",
+            params: { patternId: "pima-up", chords: ["Am", "E"], defaultBpm: 70, targetBpm: 70, requiredRuns: 2 },
+        };
+        const modules: ImprovModule[] = [
+            { id: "fs-test", order: 1, theoryKey: "improv.modules.fs-test.theory", exercises: [exercise] },
+        ];
+        const session = dailySession({}, modules);
+        expect(session.map((step) => step.exercise.engine)).toEqual(["pattern-drill"]);
+        expect(session[0]?.moduleId).toBe("fs-test");
+    });
+});
+
+describe("pattern-drill (fingerstyle plan 5.2)", () => {
+    const params: PatternDrillParams = { patternId: "pima-up", chords: ["Am", "E"], defaultBpm: 70, targetBpm: 70, requiredRuns: 2 };
+    const exercise: ImprovExercise = {
+        id: "fs-test.e1",
+        engine: "pattern-drill",
+        nameKey: "improv.ex.fs-test.e1.name",
+        descKey: "improv.ex.fs-test.e1.desc",
+        params,
+    };
+
+    it("passes at requiredRuns runs and not before", () => {
+        expect(isExercisePassed(exercise, undefined)).toBe(false);
+        expect(isExercisePassed(exercise, { exerciseRuns: { "fs-test.e1": 1 } })).toBe(false);
+        expect(isExercisePassed(exercise, { exerciseRuns: { "fs-test.e1": 2 } })).toBe(true);
+    });
+
+    it("isNonGating respects the nonGating flag", () => {
+        expect(isNonGating(exercise)).toBe(false);
+        const extra: ImprovExercise = { ...exercise, params: { ...params, nonGating: true } };
+        expect(isNonGating(extra)).toBe(true);
     });
 });

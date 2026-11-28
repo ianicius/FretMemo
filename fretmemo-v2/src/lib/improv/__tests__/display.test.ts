@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import i18n from "@/lib/i18n";
-import { barCue, localizeAnswer, localizePromptValues } from "../display";
+import { ENGINE_LABEL_KEYS, barCue, localizeAnswer, localizePromptValues } from "../display";
 
 describe("localizePromptValues", () => {
     afterEach(async () => {
@@ -53,6 +53,12 @@ describe("localizePromptValues", () => {
         const localized = localizePromptValues({ count: 5, key: "Bb" });
         expect(localized.count).toBe(5);
         expect(localized.key).toBe("B");
+    });
+});
+
+describe("engine label keys", () => {
+    it("labels the pattern-drill engine (fingerstyle plan 5.2)", () => {
+        expect(ENGINE_LABEL_KEYS["pattern-drill"]).toBe("improv.engine.patternDrill");
     });
 });
 

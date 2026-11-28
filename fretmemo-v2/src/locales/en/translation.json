@@ -1951,7 +1951,8 @@
             "practiceLink": "Fretboard practice",
             "bendDrill": "Bends with the microphone",
             "voicingDrill": "Voicings on a string set",
-            "echoDrill": "Play what you hear"
+            "echoDrill": "Play what you hear",
+            "patternDrill": "Right-hand pattern"
         },
         "quiz": {
             "circleTapKey": "Tap the key on the circle.",
@@ -3601,6 +3602,17 @@
                 "name": "Minor phrases",
                 "desc": "Three notes from the minor scale."
             }
+        },
+        "pick": {
+            "listen": "Listen",
+            "thumbOnly": "Thumb first",
+            "runs": "{{done}} / {{required}} runs",
+            "runButton": "Run done",
+            "runNeedsTempo": "{{steps}} steps at {{bpm}} BPM",
+            "threshold": "{{required}} full runs at {{bpm}} BPM or faster",
+            "bar": "Bar {{bar}}",
+            "legend": "thumb (p) plays the bass strings (amber); i, m, a are the index, middle and ring fingers (sky); an empty column: the strings ring on; ×: the string is muted in this chord",
+            "empty": "No pattern data for this exercise."
         },
         "practiceLink": {
             "threshold": "Every position: ≥{{minAnswers}} answers, ≥{{minAccuracy}}% accuracy",

@@ -1965,7 +1965,8 @@
             "practiceLink": "Trening na gryfie",
             "bendDrill": "Podciągnięcia z mikrofonem",
             "voicingDrill": "Chwyty na zestawie strun",
-            "echoDrill": "Zagraj, co słyszysz"
+            "echoDrill": "Zagraj, co słyszysz",
+            "patternDrill": "Wzór prawej ręki"
         },
         "quiz": {
             "circleTapKey": "Kliknij tonację na kole.",
@@ -3615,6 +3616,17 @@
                 "name": "Frazy w moll",
                 "desc": "Trzy dźwięki ze skali molowej."
             }
+        },
+        "pick": {
+            "listen": "Posłuchaj",
+            "thumbOnly": "Najpierw kciuk",
+            "runs": "{{done}} / {{required}} przejść",
+            "runButton": "Przebieg zaliczony",
+            "runNeedsTempo": "{{steps}} kroków w {{bpm}} BPM",
+            "threshold": "{{required}} pełnych przejść w {{bpm}} BPM lub szybciej",
+            "bar": "Takt {{bar}}",
+            "legend": "kciuk (p) gra struny basowe (bursztynowy); i, m, a to palec wskazujący, środkowy i serdeczny (niebieski); pusta kolumna: struny wybrzmiewają; ×: struna wyciszona w tym chwycie",
+            "empty": "Brak danych wzoru dla tego ćwiczenia."
         },
         "practiceLink": {
             "threshold": "Każda pozycja: co najmniej {{minAnswers}} odpowiedzi i {{minAccuracy}}% trafności",

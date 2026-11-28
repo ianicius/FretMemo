@@ -1,0 +1,436 @@
+/**
+ * Pattern drill (fingerstyle plan 5.2): a right-hand picking pattern from
+ * data/improv/pickPatterns.ts played over one open chord per bar. The tab
+ * timeline shows every step of every bar (strings 6→1) with the fret number
+ * and the finger letter beneath — thumb (p) in amber, fingers (i/m/a) in
+ * sky; a null step stays empty (the strings ring on) and a pluck the chord
+ * shape mutes shows as a faded "×". The fretboard holds the bar's chord
+ * with the notes of the step that sounds highlighted (the thumb's bass
+ * note emphasized). "Listen" plays one full cycle of all bars; the
+ * metronome loop runs a per-step lookahead scheduler with the same policy
+ * as lib/improv/click.ts (click.ts itself stays untouched) and a run
+ * counts after a full loop at `targetBpm` or faster, self-marked like the
+ * voicing drill — no microphone this round, so passes carry the
+ * "unverified" badge. Pieces (pieceId) arrive in phase 6 of the plan and
+ * render the empty state until then.
+ */
+
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+// Bars, tab cells and board notes are plain expressions: the React compiler memoizes them.
+import { useTranslation } from "react-i18next";
+import { Volume2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Fretboard } from "@/components/fretboard/Fretboard";
+import { getNoteAt } from "@/lib/constants";
+import { normalizeTuning } from "@/lib/tuning";
+import { playChord, playTone } from "@/lib/audio";
+import { getSoundEngineContext } from "@/audio/engine";
+import { patternSound, resolvePattern, type PickEvent } from "@/lib/improv/pickPattern";
+import { playSoundSteps } from "@/lib/improv/playSound";
+import { pickChord, type PickChord } from "@/data/improv/pickChords";
+import { PICK_PATTERNS, type PickPattern } from "@/data/improv/pickPatterns";
+import { IMPROV_FRETBOARD_ROWS, localizeToken } from "@/lib/improv/display";
+import {
+    isExercisePassed,
+    isExerciseVerified,
+    isNonGating,
+    type ImprovExercise,
+    type PatternDrillParams,
+} from "@/data/improv/curriculum";
+import { selectModuleProgress, useImprovStore } from "@/stores/useImprovStore";
+import { useSettingsStore } from "@/stores/useSettingsStore";
+import type { NoteStatus } from "@/types/fretboard";
+import { cn } from "@/lib/utils";
+import { ExerciseFrame } from "./ExerciseFrame";
+
+interface PatternDrillProps {
+    moduleId: string;
+    exercise: ImprovExercise;
+}
+
+/** One pattern step inside a bar, ready for the tab grid. */
+interface BarStep {
+    /** A null pattern step: nothing plucks, the strings ring on — the column stays empty. */
+    ring: boolean;
+    /** Plucks of the step that resolve on the bar's chord, keyed by string 1–6. */
+    events: Record<number, PickEvent>;
+    /** Strings the step intends but the chord shape mutes — shown as a faded "×". */
+    muted: number[];
+}
+
+interface Bar {
+    chord: string;
+    shape: PickChord;
+    steps: BarStep[];
+}
+
+/** Tab cells of one bar: resolved events per step plus the muted-string "×" markers. */
+function buildBarSteps(pattern: PickPattern, chord: PickChord): BarStep[] {
+    const events = resolvePattern(pattern, chord);
+    return pattern.steps.map((plucks, step) => {
+        const perString: Record<number, PickEvent> = {};
+        for (const event of events) {
+            if (event.step === step) perString[event.string] = event;
+        }
+        const muted: number[] = [];
+        if (plucks) {
+            for (const [, string] of plucks) {
+                // Same role resolution as lib/improv/pickPattern.ts: "B1"–"B4" go through the chord's bass order.
+                const guitarString = typeof string === "number" ? string : chord.bass[Number(string.slice(1)) - 1];
+                if (guitarString !== undefined && guitarString >= 1 && guitarString <= 6 && chord.frets[6 - guitarString] < 0) {
+                    muted.push(guitarString);
+                }
+            }
+        }
+        return { ring: plucks === null, events: perString, muted: [...new Set(muted)] };
+    });
+}
+
+/** Triangle click straight to ctx.destination — same policy as lib/improv/click.ts. */
+function scheduleClick(ctx: AudioContext, when: number, accent: boolean): void {
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(accent ? 1040 : 760, when);
+    gain.gain.setValueAtTime(accent ? 0.14 : 0.08, when);
+    gain.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+    oscillator.start(when);
+    oscillator.stop(when + 0.05);
+}
+
+export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
+    const { t } = useTranslation();
+    const params = exercise.params as PatternDrillParams;
+    const recordDrillRun = useImprovStore((state) => state.recordDrillRun);
+    const progress = useImprovStore((state) => selectModuleProgress(state, moduleId));
+    const runs = progress.exerciseRuns[exercise.id] ?? 0;
+    const passed = isExercisePassed(exercise, progress);
+    const leftHanded = useSettingsStore((state) => state.full.instrument.leftHanded);
+    const quickTuning = useSettingsStore((state) => state.quick.tuning);
+    const tuning = useMemo(() => normalizeTuning(quickTuning), [quickTuning]);
+
+    // Unknown pattern ids and pieces (pieceId without a pattern) both land in the empty state.
+    const pattern = params.patternId ? PICK_PATTERNS[params.patternId] : undefined;
+    const bars: Bar[] = [];
+    if (pattern) {
+        for (const chord of params.chords ?? []) {
+            const shape = pickChord(chord);
+            if (!shape) {
+                bars.length = 0;
+                break;
+            }
+            bars.push({ chord, shape, steps: buildBarSteps(pattern, shape) });
+        }
+    }
+
+    const stepsPerBar = pattern?.steps.length ?? 0;
+    const totalSteps = bars.length * stepsPerBar;
+    const meterBeats = pattern?.meter[0] ?? 4;
+    /** One step of the pattern at the given tempo: the bar's meter spread over its steps. */
+    const stepSeconds = (bpm: number) => (60 / bpm) * meterBeats / Math.max(1, stepsPerBar);
+
+    const [bpm, setBpm] = useState(params.defaultBpm);
+    const [playing, setPlaying] = useState(false);
+    const [thumbOnly, setThumbOnly] = useState(false);
+    /** Flat index (bar × stepsPerBar + step) of the sounding step; null when stopped. */
+    const [currentStep, setCurrentStep] = useState<number | null>(null);
+    const [runEarned, setRunEarned] = useState(false);
+
+    const bpmRef = useRef(bpm);
+    useEffect(() => { bpmRef.current = bpm; }, [bpm]);
+    // The toggle takes effect mid-loop: the scheduler reads the latest flag without a restart.
+    const thumbOnlyRef = useRef(thumbOnly);
+    useEffect(() => { thumbOnlyRef.current = thumbOnly; }, [thumbOnly]);
+
+    const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const clockRef = useRef<{ now(): number } | null>(null);
+    const audioRef = useRef(false);
+    const nextStepTimeRef = useRef(0);
+    const scheduledRef = useRef(0);
+    const timersRef = useRef<number[]>([]);
+    const listenCancelRef = useRef<(() => void) | null>(null);
+
+    const clearTimers = () => {
+        for (const id of timersRef.current) window.clearTimeout(id);
+        timersRef.current = [];
+    };
+
+    useEffect(() => () => {
+        if (intervalRef.current !== null) clearInterval(intervalRef.current);
+        clearTimers();
+        listenCancelRef.current?.();
+    }, []);
+
+    const stop = () => {
+        if (intervalRef.current !== null) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+        }
+        clearTimers();
+        setPlaying(false);
+        setCurrentStep(null);
+        setRunEarned(false);
+    };
+
+    /** "Listen": one full cycle of all bars through playSoundSteps — no click, no step highlight. */
+    const listen = () => {
+        stop();
+        listenCancelRef.current?.();
+        if (!pattern || bars.length === 0) return;
+        const secondsPerStep = stepSeconds(bpmRef.current);
+        const steps = bars.flatMap((bar) => patternSound(pattern, bar.shape, secondsPerStep));
+        listenCancelRef.current = playSoundSteps(steps);
+    };
+
+    /** Plucks of one step through the guitar voice — playTone/playChord have no audio-clock
+     * `when`, so they are deferred by the same delay as the step highlight (backingLoop.ts).
+     * The bars depend only on the exercise params, so the closures stay valid for the whole loop. */
+    const scheduleStepPlucks = (barIndex: number, stepInBar: number, delayMs: number) => {
+        const bar = bars[barIndex];
+        if (!bar) return;
+        const events = Object.values(bar.steps[stepInBar]?.events ?? {})
+            .filter((event) => !thumbOnlyRef.current || event.finger === "p");
+        if (events.length === 0 || !audioRef.current) return;
+        const midis = events.map((event) => event.midi).sort((a, b) => a - b);
+        const duration = Math.max(0.7, stepSeconds(bpmRef.current));
+        const timer = window.setTimeout(() => {
+            try {
+                if (midis.length === 1) void playTone(midis[0], duration);
+                else void playChord(midis, duration, { strumDelaySec: 0 });
+            } catch {
+                // Audio unavailable — the highlight still follows the pattern.
+            }
+        }, delayMs);
+        timersRef.current.push(timer);
+    };
+
+    /** Per-step lookahead pass: 25 ms interval, 0.12 s ahead — the MetronomeClicker policy
+     * at pattern-step resolution (accent on each bar's first step). */
+    const tick = () => {
+        const clock = clockRef.current;
+        if (!clock || intervalRef.current === null || totalSteps === 0) return;
+        while (intervalRef.current !== null && nextStepTimeRef.current < clock.now() + 0.12) {
+            const flat = scheduledRef.current % totalSteps;
+            const barIndex = Math.floor(flat / stepsPerBar);
+            const stepInBar = flat % stepsPerBar;
+            const time = nextStepTimeRef.current;
+            const delayMs = Math.max(0, Math.round((time - clock.now()) * 1000));
+            scheduleStepPlucks(barIndex, stepInBar, delayMs);
+            if (audioRef.current) {
+                try {
+                    scheduleClick(getSoundEngineContext(), time, stepInBar === 0);
+                } catch {
+                    // Audio unavailable — visual practice still works.
+                }
+            }
+            // The loop completed when the scheduler wraps to step 0 after a full pass.
+            const loopCompleted = flat === 0 && scheduledRef.current > 0;
+            scheduledRef.current += 1;
+            const timer = window.setTimeout(() => {
+                setCurrentStep(flat);
+                if (loopCompleted) setRunEarned(bpmRef.current >= params.targetBpm);
+            }, delayMs);
+            timersRef.current.push(timer);
+            nextStepTimeRef.current += stepSeconds(bpmRef.current);
+        }
+    };
+
+    const start = () => {
+        stop();
+        listenCancelRef.current?.();
+        listenCancelRef.current = null;
+        try {
+            const ctx = getSoundEngineContext();
+            audioRef.current = true;
+            clockRef.current = { now: () => ctx.currentTime };
+        } catch {
+            // Audio unavailable — the loop still highlights steps on the wall clock.
+            audioRef.current = false;
+            clockRef.current = { now: () => performance.now() / 1000 };
+        }
+        scheduledRef.current = 0;
+        nextStepTimeRef.current = (clockRef.current as { now(): number }).now() + 0.1;
+        setPlaying(true);
+        intervalRef.current = setInterval(() => tick(), 25);
+        tick();
+    };
+
+    /** Tempo changes take effect on the next step; dropping below the target revokes the earned run. */
+    const changeBpm = (value: number) => {
+        setBpm(value);
+        bpmRef.current = value;
+        if (value < params.targetBpm) setRunEarned(false);
+    };
+
+    const handleRun = () => {
+        if (!runEarned) return;
+        recordDrillRun(moduleId, exercise.id);
+        // One mark per completed loop: the next run needs another full pass.
+        setRunEarned(false);
+    };
+
+    const activeBar = currentStep !== null && stepsPerBar > 0
+        ? bars[Math.floor(currentStep / stepsPerBar)]
+        : bars[0];
+
+    // The bar's chord shape as context (faded, like VoicingDrill's notes that stay behind);
+    // the step that sounds on top — active, with the thumb's bass note emphasized.
+    const boardNotes = ((): NoteStatus[] => {
+        if (!activeBar) return [];
+        const stepEvents = currentStep !== null && stepsPerBar > 0
+            ? activeBar.steps[currentStep % stepsPerBar]?.events ?? {}
+            : {};
+        return activeBar.shape.frets.flatMap((fret, index): NoteStatus[] => {
+            if (fret < 0) return [];
+            const stringIndex = 5 - index; // frets run string 6 → 1; stringIndex 0 = high E
+            const string = stringIndex + 1;
+            const event = stepEvents[string];
+            if (event && (!thumbOnly || event.finger === "p")) {
+                return [{
+                    position: { stringIndex, fret, note: getNoteAt(tuning[stringIndex] ?? "E", fret) },
+                    status: "active",
+                    emphasis: event.finger === "p" ? "strong" : "normal",
+                }];
+            }
+            return [{
+                position: { stringIndex, fret, note: getNoteAt(tuning[stringIndex] ?? "E", fret) },
+                status: "idle",
+                opacity: 0.4,
+            }];
+        });
+    })();
+
+    return (
+        <ExerciseFrame
+            engine={exercise.engine}
+            name={t(exercise.nameKey)}
+            description={t(exercise.descKey)}
+            thresholdLabel={t("improv.pick.threshold", { required: params.requiredRuns, bpm: params.targetBpm })}
+            passed={passed}
+            unverified={passed && !isExerciseVerified(exercise, progress)}
+        >
+            {isNonGating(exercise) && (
+                <Badge variant="secondary" className="w-fit text-[10px]">{t("improv.practiceLink.extra")}</Badge>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" size="sm" variant="outline" disabled={playing || !activeBar} onClick={listen}>
+                    <Volume2 className="mr-2 h-4 w-4" />
+                    {t("improv.pick.listen")}
+                </Button>
+                <div className="flex items-center gap-2">
+                    <Switch
+                        id={`${exercise.id}-thumb`}
+                        checked={thumbOnly}
+                        onCheckedChange={setThumbOnly}
+                    />
+                    <Label htmlFor={`${exercise.id}-thumb`} className="text-xs">{t("improv.pick.thumbOnly")}</Label>
+                </div>
+            </div>
+
+            {activeBar ? (
+                <>
+                    {/* One bar per row-group on the phone, two on the desktop — no horizontal scroll. */}
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        {bars.map((bar, barIndex) => (
+                            <div key={`${bar.chord}-${barIndex}`} className="rounded-lg border border-border bg-card/60 p-3">
+                                <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                                    {t("improv.pick.bar", { bar: barIndex + 1 })} · {localizeToken(bar.chord)}
+                                </p>
+                                <div
+                                    className="grid items-stretch gap-y-0.5"
+                                    style={{ gridTemplateColumns: `1.25rem repeat(${stepsPerBar}, minmax(0, 1fr))` }}
+                                >
+                                    {[6, 5, 4, 3, 2, 1].map((string) => (
+                                        <Fragment key={string}>
+                                            <div className="flex items-center justify-center text-[10px] tabular-nums text-muted-foreground">{string}</div>
+                                            {bar.steps.map((step, stepIndex) => {
+                                                const current = barIndex * stepsPerBar + stepIndex === currentStep;
+                                                const event = step.events[string];
+                                                return (
+                                                    <div
+                                                        key={stepIndex}
+                                                        className={cn(
+                                                            "flex min-h-[2.25rem] flex-col items-center justify-center rounded-sm px-0.5",
+                                                            current && "bg-primary/15",
+                                                        )}
+                                                    >
+                                                        {event ? (
+                                                            <>
+                                                                <span className="text-xs font-semibold leading-tight tabular-nums">{event.fret}</span>
+                                                                <span
+                                                                    className={cn(
+                                                                        "text-[10px] font-bold leading-tight",
+                                                                        event.finger === "p" ? "text-amber-600 dark:text-amber-300" : "text-sky-600 dark:text-sky-300",
+                                                                        thumbOnly && event.finger !== "p" && "opacity-[0.35]",
+                                                                    )}
+                                                                >
+                                                                    {event.finger}
+                                                                </span>
+                                                            </>
+                                                        ) : step.muted.includes(string) ? (
+                                                            <span className="text-[10px] text-muted-foreground opacity-50">×</span>
+                                                        ) : null}
+                                                    </div>
+                                                );
+                                            })}
+                                        </Fragment>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <Fretboard
+                        frets={15}
+                        activeNotes={boardNotes}
+                        tuning={tuning}
+                        leftHanded={leftHanded}
+                        fitContainer
+                        className={`rounded-lg border border-border bg-card/60 ${IMPROV_FRETBOARD_ROWS}`}
+                    />
+                    <p className="text-xs text-muted-foreground">{t("improv.pick.legend")}</p>
+                </>
+            ) : (
+                <p className="text-sm text-muted-foreground">{t("improv.pick.empty")}</p>
+            )}
+
+            <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-40 flex-1 space-y-1">
+                    <Label className="text-xs text-muted-foreground">{t("improv.loop.bpm", { bpm })}</Label>
+                    <Slider
+                        value={[bpm]}
+                        min={40}
+                        max={160}
+                        step={5}
+                        onValueChange={(values) => changeBpm(values[0] ?? params.defaultBpm)}
+                    />
+                </div>
+                <Button type="button" size="sm" variant={playing ? "secondary" : "default"} disabled={totalSteps === 0} onClick={playing ? stop : start}>
+                    {playing ? t("improv.drill.stop") : t("improv.drill.start")}
+                </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">
+                    {t("improv.pick.runs", { done: Math.min(runs, params.requiredRuns), required: params.requiredRuns })}
+                </p>
+                <Button
+                    type="button"
+                    size="sm"
+                    variant={passed ? "secondary" : "default"}
+                    disabled={!runEarned}
+                    title={runEarned ? undefined : t("improv.pick.runNeedsTempo", { steps: totalSteps, bpm: params.targetBpm })}
+                    onClick={handleRun}
+                >
+                    {t("improv.pick.runButton")}
+                </Button>
+            </div>
+        </ExerciseFrame>
+    );
+}

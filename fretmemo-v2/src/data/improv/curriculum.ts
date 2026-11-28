@@ -21,7 +21,7 @@ import type { DrumStyleId } from "@/lib/improv/drumStyles";
 
 /* ─────────── Engine parameter types ─────────── */
 
-export type ImprovEngineType = "choice-quiz" | "diagram-drill" | "backing-improv" | "practice-link" | "lick" | "bend-drill" | "voicing-drill" | "echo-drill";
+export type ImprovEngineType = "choice-quiz" | "diagram-drill" | "backing-improv" | "practice-link" | "lick" | "bend-drill" | "voicing-drill" | "echo-drill" | "pattern-drill";
 
 /** Tonic for shapes/keys: sharp spellings plus the flat keys the curriculum needs. */
 export type ImprovKey = NoteName | "Bb" | "Db" | "Eb" | "Gb" | "Ab";
@@ -220,7 +220,8 @@ export type ImprovExerciseParams =
     | LickParams
     | BendDrillParams
     | VoicingDrillParams
-    | EchoDrillParams;
+    | EchoDrillParams
+    | PatternDrillParams;
 
 /**
  * "Play what you hear": a cadence and a short phrase from the allowed degrees;
@@ -233,6 +234,29 @@ export interface EchoDrillParams {
     /** Notes per phrase. */
     length: number;
     requiredPhrases: number;
+    nonGating?: boolean;
+}
+
+/**
+ * Pattern drill (fingerstyle plan 5.2): a right-hand picking pattern from
+ * `PICK_PATTERNS` (data/improv/pickPatterns.ts) played over one open chord
+ * per bar (data/improv/pickChords.ts). A run counts after a full loop of all
+ * bars with the metronome at `targetBpm` or faster; the tab timeline, the
+ * metronome scheduler and the self-marked runs live in PatternDrill.tsx.
+ */
+export interface PatternDrillParams {
+    /** Pattern id from PICK_PATTERNS played over `chords`; pieces are plan phase 6. */
+    patternId?: string;
+    /** Chord symbols from the pickChords library, one per bar. */
+    chords?: string[];
+    /** Piece id from the plan phase 6 repertoire; rendered by the same engine once pieces land. */
+    pieceId?: string;
+    defaultBpm: number;
+    /** A run counts only at this tempo or faster. */
+    targetBpm: number;
+    /** Full runs (every bar, with the metronome) required to pass the drill. */
+    requiredRuns: number;
+    /** Extra practice that never gates module completion. */
     nonGating?: boolean;
 }
 
@@ -1407,6 +1431,10 @@ export function isExercisePassed(
             const params = exercise.params as DiagramDrillParams | VoicingDrillParams;
             return (progress.exerciseRuns[exercise.id] ?? 0) >= params.requiredRuns;
         }
+        case "pattern-drill": {
+            const params = exercise.params as PatternDrillParams;
+            return (progress.exerciseRuns[exercise.id] ?? 0) >= params.requiredRuns;
+        }
         case "backing-improv": {
             const params = exercise.params as BackingLoopParams;
             // Variants are levels/contrasts the module teaches (12: root→7th
@@ -1624,5 +1652,6 @@ export function dailySession(moduleState: ModuleStateShape, modules: ImprovModul
         ...pick("diagram-drill"),
         ...pick("backing-improv"),
         ...pick("echo-drill"),
+        ...pick("pattern-drill"),
     ];
 }
