@@ -2823,6 +2823,61 @@
                 "name": "Zagraj, co słyszysz",
                 "term": "Playing by Ear",
                 "theory": "Ostatni krok łączy słuch z gryfem. Aplikacja gra kadencję i krótką frazę, a ty grasz ją na gitarze w dowolnej oktawie; mikrofon sprawdza dźwięk po dźwięku. Najpierw znajdź na gryfie tonikę, potem myśl stopniami. Frazy zaczynają się od trzech dźwięków w obrębie pięciu stopni, potem są cztery dźwięki z całej skali. Zaśpiewaj frazę przed zagraniem: to, co umiesz zaśpiewać, łatwo znajdziesz na gryfie. Najlepiej graj w słuchawkach, żeby mikrofon nie słyszał głośnika."
+            },
+            "fs-hand": {
+                "name": "Ustawienie ręki i palce p-i-m-a",
+                "term": "Right Hand and p-i-m-a",
+                "theory": "Kciuk (p) gra struny basowe 6–4, a palce i, m, a kolejno struny 3, 2 i 1 — od tego podziału zaczynają szkoły klasyczne i folkowe. Ustaw dłoń tak, by każdy palec stał nad swoją struną, i uderzaj wolno, pełnym, przygotowanym ruchem, bez szarpania. Na gitarze klasycznej gra się opuszką z krótkim paznokciem, co daje głośniejszy i wyraźniejszy dźwięk; na akustycznej ze stalowymi strunami gra się zwykle samą opuszką."
+            },
+            "fs-thumb": {
+                "name": "Sam kciuk: bas na „raz”",
+                "term": "Thumb Alone",
+                "theory": "Kciuk ćwiczy się pierwszy i osobno, aż gra sam, bez patrzenia na struny. W każdym takcie uderza jedną strunę basową: 6 dla E i G, 5 dla A, C i Am, 4 dla D. Trzymaj równy rytm z metronomem i podnoś tempo dopiero, gdy każde uderzenie wypada równo. Trener rytmu „Wystukaj rytm” pomoże utrzymać puls, zanim wrócisz do kciuka."
+            },
+            "fs-arp-up": {
+                "name": "Arpeggio w górę i w dół",
+                "term": "Arpeggios Up and Down",
+                "theory": "Arpeggio to palce po kciuku, jeden dźwięk na uderzenie: w górę p-i-m-a, w dół p-a-m-i. Kciuk gra strunę basową na „raz”, palce prowadzą po strunach 3, 2 i 1 albo schodzą w dół. Ćwicz na jednym lub dwóch akordach, zanim wejdą zmiany — wzór wchodzi do ręki szybciej, gdy chwyt stoi w miejscu. W quizie ze słuchu nazwij wzór, zanim go zagrajesz."
+            },
+            "fs-planting": {
+                "name": "Przygotowanie palców (planting)",
+                "term": "Planting",
+                "theory": "Planting to przygotowanie palców na strunach przed uderzeniem, ze szkoły Scotta Tennanta. Przy ruchu w górę kładź wszystkie palce naraz (pełne przygotowanie), przy ruchu w dół tylko następny palec (sekwencyjne). Przygotowane uderzenie wychodzi równe i spokojne, bez łapania strun. Wzór p-i-m-a-m-i w 6/8 ćwiczy wersję pełną, a p-i-m w 3/4 wersję sekwencyjną."
+            },
+            "fs-pinch": {
+                "name": "Dźwięki razem: szczypnięcie i akord blokowy",
+                "term": "Pinches and Block Chords",
+                "theory": "Szczypnięcie to dwa dźwięki naraz: kciuk i palec uderzają w jednym momencie — zacznij od p+a, potem p+m. Akord blokowy to wszystkie struny naraz na „raz”, które wybrzmiewają przez resztę taktu; przeciągnij po nich palcami jednym płynnym ruchem. David Hamburger uczy szczypnięcia na „raz” przy stale grającym basie — to pierwszy krok do akompaniamentu brzmiącego jak dwa instrumenty."
+            },
+            "fs-arp-changes": {
+                "name": "Wzór przez zmiany akordów",
+                "term": "Patterns through Changes",
+                "theory": "Teraz wzór idzie przez zmiany akordów, a prawa ręka nie robi między nimi przerwy. Palce trzymają rytm, a lewa ręka zmienia chwyt w tym samym tempie — zacznij wolno, aż obie ręce się dogadają. Zmieniaj akord dokładnie na pierwszym uderzeniu nowego taktu. Progresja Am–C–D–F to harmonia „House of the Rising Sun”; możesz o niej pomyśleć przy pierwszym wzorze."
+            },
+            "fs-im": {
+                "name": "Naprzemienne i-m",
+                "term": "Alternating i-m",
+                "theory": "Naprzemienne i-m to technika-podstawa palców: wskazujący i środkowy zamiennie uderzają tę samą strunę, jak kostka w ruchu w dół i w górę. Kciuk w tle idzie basem w ósemkach, więc palce mają stabilną ramę rytmiczną. Naucz się tego najpierw na jednej strunie, potem przenieś na strunę 2 — ruch ten sam, zmienia się tylko cel. Graj wolno z metronomem, aż i i m brzmią jednakowo."
+            },
+            "fs-alt-bass": {
+                "name": "Bas naprzemienny kciuka",
+                "term": "Alternating Bass",
+                "theory": "Bas naprzemienny to fundament Travisa: kciuk przechodzi między dwiema lub trzema strunami basowymi akordu w równych ćwierćnutach. Dla C i Am to struny 5 i 4, dla G i E 6, 4 i 5, dla D 4 i 3 — porządek zapisany jest przy każdym chwycie. Utrwal go najpierw na jednym akordzie, a kolejność dla wszystkich sprawdzisz w quizie. Mark Hanson nazywa taki kciuk fundamentem całego stylu."
+            },
+            "fs-travis-pinch": {
+                "name": "Bas naprzemienny ze szczypnięciem",
+                "term": "Bass with Pinches",
+                "theory": "Teraz łączysz obie umiejętności: bas gra ciągle, a szczypnięcie wpada na „raz”, potem dodatkowo na „trzy”. Najpierw zautomatyzuj sam kciuk — literatura jest tu zgodna: kciuk do automatyzmu, palce dopiero potem. Gdy szczypnięcie nie rozchwia basu, dodaj drugie na „trzy”. Ten rytm „raz i trzy” to typowy akompaniament pieśni tradycyjnych."
+            },
+            "fs-travis-sync": {
+                "name": "Palce między uderzeniami kciuka",
+                "term": "Outside-in and Inside-out",
+                "theory": "Palce wchodzą między uderzenia kciuka: w wzorze outside-in palec wskazujący gra strunę 2, a środkowy strunę 1; inside-out odwraca kolejność. Nazwy pochodzą od Marka Hansona, który ułożył wzory Travisa progresywnie i nazwał pierwszy „Pattern 1, Outside In”. Palce wypełniają ósemki między ćwierćnutami basu. Synkopa przyjdzie później — najpierw równe ósemki."
+            },
+            "fs-travis-changes": {
+                "name": "Wzory Travisa przez zmiany akordów",
+                "term": "Travis through Changes",
+                "theory": "Pełna faktura Travisa: kciuk gra bas naprzemienny, palce outside-in, a lewa ręka zmienia chwyty co takt. Zacznij od C–G–Am–F, potem G–Em–C–D — progresje, które wracają w tysiącach piosenek. Nie przerywaj basu na zmianie akordu: to on trzyma słuchacza, więc zmieniaj chwyty w cieniu uderzeń kciuka. Wariant ze szczypnięciem na początku taktu to ostatnie piętro."
             }
         },
         "ex": {
@@ -3637,6 +3692,114 @@
             "ear-echo.e3": {
                 "name": "Frazy w moll",
                 "desc": "Trzy dźwięki ze skali molowej."
+            },
+            "fs-hand.e1": {
+                "name": "Quiz: palec dla struny",
+                "desc": "Aplikacja wskaże strunę — wybierz palec, który ją gra: kciuk (p), wskazujący (i), środkowy (m) albo serdeczny (a)."
+            },
+            "fs-hand.e2": {
+                "name": "p-i-m-a na pustych strunach Em",
+                "desc": "Jedno uderzenie palca na uderzenie metronomu, struny Em wybrzmiewają przez cały takt. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-thumb.e1": {
+                "name": "Quiz: struna basowa akordu",
+                "desc": "Dla wskazanego akordu wybierz strunę, na której w pozycji otwartej leży jego pryma."
+            },
+            "fs-thumb.e2": {
+                "name": "Kciuk ćwierćnutami przez Em–Am–D–G",
+                "desc": "Jeden takt na akord, kciuk uderza strunę basową na każde uderzenie metronomu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-arp-up.e1": {
+                "name": "p-i-m-a w górę na Am i E",
+                "desc": "Kciuk na „raz”, potem palce po kolei do góry; jeden takt na akord. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-arp-up.e2": {
+                "name": "p-a-m-i w dół na Am i E",
+                "desc": "Kciuk na „raz”, potem palce schodzą od najcieńszej struny. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-arp-up.e3": {
+                "name": "Rozpoznaj wzór ze słuchu",
+                "desc": "Aplikacja zagra wzór prawej ręki na akordzie — wskaż zapis p-i-m-a, który go opisuje. Ćwiczenie dodatkowe."
+            },
+            "fs-planting.e1": {
+                "name": "p-i-m-a-m-i w 6/8 na Am",
+                "desc": "Sześć ósemek taktu 6/8, przy ruchu w górę pełne przygotowanie palców. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-planting.e2": {
+                "name": "p-i-m w 3/4 na Am",
+                "desc": "Trzy ćwierćnuty taktu 3/4, sekwencyjne przygotowanie kolejnego palca. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-planting.e3": {
+                "name": "Quiz: pełne czy sekwencyjne przygotowanie",
+                "desc": "Kiedy kładziesz na struny wszystkie palce naraz, a kiedy tylko następny? Wskaż właściwy planting dla opisanego ruchu. Ćwiczenie dodatkowe."
+            },
+            "fs-pinch.e1": {
+                "name": "Akordy blokowe na C i G7",
+                "desc": "Cały chwyt uderzony razem na „raz”, wybrzmiewa przez resztę taktu; jeden takt na akord. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-pinch.e2": {
+                "name": "Szczypnięcie p+a na C i G7",
+                "desc": "Kciuk i palec serdeczny razem na „raz”, potem i-m-i wypełnia takt. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-arp-changes.e1": {
+                "name": "p-i-m-a-m-i przez Am–C–D–F",
+                "desc": "Sześć ósemek 6/8 przez cztery akordy, jeden takt każdy, bez przerwy w prawej ręce. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-arp-changes.e2": {
+                "name": "p-i-m-a przez C–Am–F–G",
+                "desc": "Arpeggio w górę przez cztery akordy w szybszym tempie; zmiana dokładnie na „raz”. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-arp-changes.e3": {
+                "name": "Rozpoznaj wzór z zapisu",
+                "desc": "Aplikacja pokaże zapis p-i-m-a — wskaż nazwę tego wzoru. Ćwiczenie dodatkowe."
+            },
+            "fs-im.e1": {
+                "name": "i-m ósemkami na strunie 1",
+                "desc": "Kciuk idzie basem w ósemkach, a palce i-m zamiennie uderzają strunę 1. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-im.e2": {
+                "name": "To samo na strunie 2",
+                "desc": "Ten sam wzór i-m, cel przeniesiony na strunę 2 — ruch zostaje ten sam. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
+            },
+            "fs-alt-bass.e1": {
+                "name": "Bas naprzemienny na C, G, D, Am i E",
+                "desc": "Kciuk przechodzi po porządku basu każdego akordu w ćwierćnutach; jeden takt na akord. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-alt-bass.e2": {
+                "name": "Quiz: kolejność basu naprzemiennego",
+                "desc": "Dla wskazanego akordu wybierz porządek strun, po których kciuk idzie basem. Ćwiczenie dodatkowe."
+            },
+            "fs-travis-pinch.e1": {
+                "name": "Szczypnięcie na „raz”",
+                "desc": "Bas naprzemienny kciuka, a szczypnięcie kciuk+palec tylko na pierwszym uderzeniu taktu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-pinch.e2": {
+                "name": "Szczypnięcie na „raz” i „trzy”",
+                "desc": "Do szczypnięcia na „raz” dochodzi drugie na „trzy”; bas gra bez przerwy. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-sync.e1": {
+                "name": "Outside-in na C",
+                "desc": "Kciuk gra bas naprzemienny, a palce wchodzą od struny 2 do struny 1 między jego uderzeniami. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-sync.e2": {
+                "name": "Inside-out na C",
+                "desc": "Odwrócona kolejność: palce startują ze struny 1 i sięgają do struny 2. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-sync.e3": {
+                "name": "Rozpoznaj wzór ze słuchu",
+                "desc": "Aplikacja zagra wzór prawej ręki na akordzie — wskaż zapis p-i-m-a, który go opisuje. Ćwiczenie dodatkowe."
+            },
+            "fs-travis-changes.e1": {
+                "name": "Outside-in przez C–G–Am–F",
+                "desc": "Pełny wzór Travisa przez cztery akordy, jeden takt każdy. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-changes.e2": {
+                "name": "Outside-in przez G–Em–C–D",
+                "desc": "Ta sama faktura w drugiej progresji; kciuk sam podpowie nowy porządek basu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-changes.e3": {
+                "name": "Ze szczypnięciem na początku taktu",
+                "desc": "Outside-in przez C–G–Am–F ze szczypnięciem kciuk+palec na „raz” każdego taktu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
             }
         },
         "pick": {
@@ -3682,7 +3845,8 @@
             "chordQuality": "Otwórz rozpoznawanie akordów",
             "functionalEar": "Otwórz trening funkcyjny",
             "intervalTrainer": "Otwórz trening interwałów",
-            "triadsTrack": "Otwórz ścieżkę Trójdźwięki"
+            "triadsTrack": "Otwórz ścieżkę Trójdźwięki",
+            "tapTheBeat": "Otwórz Wystukaj rytm"
         },
         "hints": {
             "lickPent3Descent": "Zagrywka: zjazd przez boks",
@@ -3744,7 +3908,8 @@
             "engine": {
                 "choice-quiz": "quiz",
                 "diagram-drill": "diagram",
-                "backing-improv": "pętla"
+                "backing-improv": "pętla",
+                "pattern-drill": "wzór prawej ręki"
             }
         },
         "lick": {
@@ -3992,6 +4157,18 @@
                     "intervals": "Interwały (4–6)",
                     "chords": "Akordy (7–9)",
                     "music": "Muzyka (10–12)"
+                }
+            },
+            "fingerstyle": {
+                "tab": "Fingerstyle",
+                "title": "Fingerstyle",
+                "description": "Nauka fingerstyle w 11 modułach: ustawienie prawej ręki i nazwy palców p-i-m-a, wzory arpeggio na otwartych chwytach, planting, akordy blokowe i Travis picking z basem naprzemiennym — wzory, quizy i drilli z metronomem.",
+                "promise": "Zagraj pierwsze wzory prawej ręki na otwartych chwytach i dojdź do Travisa z basem naprzemiennym.",
+                "duration": "Ok. 2–3 miesięcy przy 15 minutach dziennie",
+                "stages": {
+                    "hand": "Ręka i kciuk (1–3)",
+                    "patterns": "Wzory arpeggio (4–7)",
+                    "travis": "Bas naprzemienny (8–11)"
                 }
             }
         },

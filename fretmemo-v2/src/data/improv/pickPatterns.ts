@@ -50,6 +50,8 @@ export const PICK_PATTERNS: Record<string, PickPattern> = {
     "pinch-pa": { id: "pinch-pa", meter: [4, 4], steps: [[["p", "B1"], ["a", 1]], [["i", 3]], [["m", 2]], [["i", 3]]] },
     /** Module 7 (fs-im): i-m alternating on string 1 over a thumb that walks the bass in eighths. */
     "im-eighths": { id: "im-eighths", meter: [4, 4], steps: [[["p", "B1"]], [["i", 1]], [["p", "B2"]], [["m", 1]], [["p", "B3"]], [["i", 1]], [["p", "B4"]], [["m", 1]]] },
+    /** Module 7 (fs-im) extra: the same i-m eighths with the fingers on string 2. */
+    "im-eighths-s2": { id: "im-eighths-s2", meter: [4, 4], steps: [[["p", "B1"]], [["i", 2]], [["p", "B2"]], [["m", 2]], [["p", "B3"]], [["i", 2]], [["p", "B4"]], [["m", 2]]] },
     /** Module 8 (fs-alt-bass): the thumb alone, cycling the chord's bass strings in quarters. */
     "alt-bass-quarters": { id: "alt-bass-quarters", meter: [4, 4], steps: [[["p", "B1"]], [["p", "B2"]], [["p", "B3"]], [["p", "B4"]]] },
     /** Module 9 (fs-travis-pinch): alternating bass with a pinch (thumb + ring) on beat 1. */

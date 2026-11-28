@@ -107,6 +107,18 @@
     "/improv/ear-inversions",
     "/improv/ear-functions",
     "/improv/ear-progressions",
-    "/improv/ear-echo"
+    "/improv/ear-echo",
+    "/improv/fingerstyle",
+    "/improv/fs-hand",
+    "/improv/fs-thumb",
+    "/improv/fs-arp-up",
+    "/improv/fs-planting",
+    "/improv/fs-pinch",
+    "/improv/fs-arp-changes",
+    "/improv/fs-im",
+    "/improv/fs-alt-bass",
+    "/improv/fs-travis-pinch",
+    "/improv/fs-travis-sync",
+    "/improv/fs-travis-changes"
   ]
 }

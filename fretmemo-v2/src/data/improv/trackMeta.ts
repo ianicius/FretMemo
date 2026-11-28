@@ -55,6 +55,14 @@ export const TRACK_META = {
             description: "Train your ear in 12 modules: scale degrees after a cadence, intervals, chord qualities and inversions, chord functions and progressions, then play back what you hear on the guitar.",
         },
     },
+    fingerstyle: {
+        id: "fingerstyle",
+        path: "/improv/fingerstyle",
+        seo: {
+            title: "Fingerstyle Guitar Roadmap | FretMemo",
+            description: "Learn fingerstyle guitar in 11 modules: right-hand posture and p-i-m-a naming, arpeggio patterns over open chords, planting, block chords, and Travis picking with alternating bass — patterns, quizzes and metronome drills.",
+        },
+    },
 } satisfies Record<string, TrackMeta>;
 
 export const TRACK_META_LIST: TrackMeta[] = Object.values(TRACK_META);

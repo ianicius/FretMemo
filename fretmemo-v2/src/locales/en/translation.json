@@ -2809,6 +2809,61 @@
                 "name": "Play what you hear",
                 "term": "Playing by Ear",
                 "theory": "The last step ties your ear to the fretboard. The app plays a cadence and a short phrase, and you play it back on the guitar in any octave; the microphone checks it note by note. Find the tonic on the fretboard first, then think in degrees. Phrases start with three notes within the first five degrees, then four notes from the whole scale. Sing the phrase before you play it: what you can sing, you will easily find on the fretboard. Play with headphones if you can, so the microphone does not hear the speaker."
+            },
+            "fs-hand": {
+                "name": "Right hand and the p-i-m-a fingers",
+                "term": "Right Hand and p-i-m-a",
+                "theory": "The thumb (p) plays the bass strings 6–4, while the i, m and a fingers take strings 3, 2 and 1 in turn — both the classical and the folk school start from this split. Set the hand so each finger rests over its own string and stroke slowly with a full, prepared motion, without yanking. On a classical guitar you play with the flesh plus a short nail, which sounds louder and clearer; on a steel-string acoustic most players use the flesh alone."
+            },
+            "fs-thumb": {
+                "name": "The thumb alone",
+                "term": "Thumb Alone",
+                "theory": "The thumb is trained first and on its own, until it plays without you watching the strings. Each bar it strikes one bass string: 6 for E and G, 5 for A, C and Am, 4 for D. Keep an even rhythm with the metronome and raise the tempo only once every stroke lands evenly. The Tap the Beat trainer helps you hold the pulse before you come back to the thumb."
+            },
+            "fs-arp-up": {
+                "name": "Arpeggios up and down",
+                "term": "Arpeggios Up and Down",
+                "theory": "An arpeggio is the fingers after the thumb, one note per stroke: up as p-i-m-a, down as p-a-m-i. The thumb takes the bass string on beat one, the fingers climb strings 3, 2 and 1 or come back down. Practise on one or two chords before changes — a pattern settles into the hand faster while the grip stands still. In the by-ear quiz, name the pattern before you play it."
+            },
+            "fs-planting": {
+                "name": "Planting the fingers",
+                "term": "Planting",
+                "theory": "Planting means resting the fingers on their strings before the stroke, from Scott Tennant's school. Moving up, place all the fingers at once (full planting); moving down, place only the next finger (sequential). A prepared stroke comes out even and calm, without catching strings. The p-i-m-a-m-i pattern in 6/8 trains the full version, p-i-m in 3/4 the sequential one."
+            },
+            "fs-pinch": {
+                "name": "Notes together: pinches and block chords",
+                "term": "Pinches and Block Chords",
+                "theory": "A pinch is two notes at once: the thumb and a finger strike in the same moment — start with p+a, then p+m. A block chord is every string struck together on beat one and left ringing for the rest of the bar; brush through them with one smooth motion of the fingers. David Hamburger teaches the pinch on beat one over a steadily playing bass — the first step towards accompaniment that sounds like two instruments."
+            },
+            "fs-arp-changes": {
+                "name": "Patterns through chord changes",
+                "term": "Patterns through Changes",
+                "theory": "Now the pattern runs through chord changes, and the right hand takes no break between them. The fingers keep the rhythm while the left hand changes the chord at the same pace — start slowly until both hands agree. Change the chord exactly on the first stroke of the new bar. The Am–C–D–F progression is the harmony of House of the Rising Sun; keep it in mind on the first pattern."
+            },
+            "fs-im": {
+                "name": "Alternating i-m",
+                "term": "Alternating i-m",
+                "theory": "Alternating i-m is the core finger technique: the index and middle fingers strike the same string in turn, like a pick in down-up. Behind them the thumb walks the bass in eighths, giving the fingers a steady rhythmic frame. Learn it on one string first, then move to string 2 — the motion stays, only the target changes. Play slowly with the metronome until i and m sound the same."
+            },
+            "fs-alt-bass": {
+                "name": "Alternating thumb bass",
+                "term": "Alternating Bass",
+                "theory": "Alternating bass is the foundation of Travis picking: the thumb moves between a chord's two or three bass strings in even quarters. For C and Am that is strings 5 and 4, for G and E strings 6, 4 and 5, for D strings 4 and 3 — the order is written with each chord. Lock it in on one chord first; the quiz checks the order for all of them. Mark Hanson calls this thumb the foundation of the whole style."
+            },
+            "fs-travis-pinch": {
+                "name": "Alternating bass with pinches",
+                "term": "Bass with Pinches",
+                "theory": "Now you join both skills: the bass keeps playing while a pinch lands on beat one, then also on beat three. Automate the thumb alone first — the sources agree here: the thumb to the point of habit, the fingers only after it. Once the pinch stops shaking the bass, add the second one on beat three. This one-and-three rhythm is the classic accompaniment of traditional songs."
+            },
+            "fs-travis-sync": {
+                "name": "Fingers between the thumb's strokes",
+                "term": "Outside-in and Inside-out",
+                "theory": "The fingers slot in between the thumb's strokes: in the outside-in pattern the index plays string 2 and the middle string 1; inside-out reverses the order. Mark Hanson gave the names, laid the Travis patterns out progressively and called the first one Pattern 1, Outside In. The fingers fill the eighths between the bass quarters. Syncopation comes later — even eighths first."
+            },
+            "fs-travis-changes": {
+                "name": "Travis patterns through chord changes",
+                "term": "Travis through Changes",
+                "theory": "The full Travis texture: the thumb plays the alternating bass, the fingers play outside-in, and the left hand changes chords every bar. Start with C–G–Am–F, then G–Em–C–D — progressions that come back in thousands of songs. Never let the bass drop on a change: it is what holds the listener, so switch chords in the shadow of the thumb's strokes. The variant with a pinch on the first beat is the last floor up."
             }
         },
         "ex": {
@@ -3623,6 +3678,114 @@
             "ear-echo.e3": {
                 "name": "Minor phrases",
                 "desc": "Three notes from the minor scale."
+            },
+            "fs-hand.e1": {
+                "name": "Quiz: finger for the string",
+                "desc": "The app names a string — pick the finger that plays it: thumb (p), index (i), middle (m) or ring (a)."
+            },
+            "fs-hand.e2": {
+                "name": "p-i-m-a on the open strings of Em",
+                "desc": "One finger stroke per metronome click, the strings of Em ringing through the bar. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-thumb.e1": {
+                "name": "Quiz: the chord's bass string",
+                "desc": "For the given chord, pick the string its root sits on in open position."
+            },
+            "fs-thumb.e2": {
+                "name": "Thumb quarters through Em–Am–D–G",
+                "desc": "One bar per chord; the thumb strikes the bass string on every metronome click. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-arp-up.e1": {
+                "name": "p-i-m-a up on Am and E",
+                "desc": "The thumb on beat one, then the fingers climbing in turn; one bar per chord. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-arp-up.e2": {
+                "name": "p-a-m-i down on Am and E",
+                "desc": "The thumb on beat one, then the fingers coming down from the thinnest string. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-arp-up.e3": {
+                "name": "Recognise the pattern by ear",
+                "desc": "The app plays a right-hand pattern over a chord — pick the p-i-m-a notation that describes it. Extra practice."
+            },
+            "fs-planting.e1": {
+                "name": "p-i-m-a-m-i in 6/8 on Am",
+                "desc": "The six eighths of a 6/8 bar, with full planting on the way up. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-planting.e2": {
+                "name": "p-i-m in 3/4 on Am",
+                "desc": "The three quarters of a 3/4 bar, planting only the next finger. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-planting.e3": {
+                "name": "Quiz: full or sequential planting",
+                "desc": "When do you place all the fingers on the strings at once, and when only the next one? Pick the right planting for the described motion. Extra practice."
+            },
+            "fs-pinch.e1": {
+                "name": "Block chords on C and G7",
+                "desc": "The whole chord struck together on beat one and left ringing for the rest of the bar; one bar per chord. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-pinch.e2": {
+                "name": "p+a pinch on C and G7",
+                "desc": "Thumb and ring finger together on beat one, then i-m-i fills the bar. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-arp-changes.e1": {
+                "name": "p-i-m-a-m-i through Am–C–D–F",
+                "desc": "The six eighths of 6/8 across four chords, one bar each, without a break in the right hand. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-arp-changes.e2": {
+                "name": "p-i-m-a through C–Am–F–G",
+                "desc": "The up arpeggio across four chords at a faster tempo; change exactly on beat one. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-arp-changes.e3": {
+                "name": "Recognise the pattern from notation",
+                "desc": "The app shows the p-i-m-a notation — pick the name of that pattern. Extra practice."
+            },
+            "fs-im.e1": {
+                "name": "i-m eighths on string 1",
+                "desc": "The thumb walks the bass in eighths while the i and m fingers alternate on string 1. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-im.e2": {
+                "name": "The same on string 2",
+                "desc": "The same i-m pattern moved to string 2 — the motion stays the same. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
+            },
+            "fs-alt-bass.e1": {
+                "name": "Alternating bass on C, G, D, Am and E",
+                "desc": "The thumb cycles each chord's bass order in quarters; one bar per chord. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-alt-bass.e2": {
+                "name": "Quiz: alternating-bass order",
+                "desc": "For the given chord, pick the string order the thumb cycles through. Extra practice."
+            },
+            "fs-travis-pinch.e1": {
+                "name": "Pinch on beat one",
+                "desc": "Alternating thumb bass with a thumb-and-finger pinch only on the first stroke of the bar. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-pinch.e2": {
+                "name": "Pinch on beats one and three",
+                "desc": "A second pinch on beat three joins the one on beat one; the bass never stops. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-sync.e1": {
+                "name": "Outside-in on C",
+                "desc": "The thumb plays the alternating bass while the fingers come in from string 2 to string 1 between its strokes. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-sync.e2": {
+                "name": "Inside-out on C",
+                "desc": "The reversed order: the fingers start on string 1 and reach out to string 2. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-sync.e3": {
+                "name": "Recognise the pattern by ear",
+                "desc": "The app plays a right-hand pattern over a chord — pick the p-i-m-a notation that describes it. Extra practice."
+            },
+            "fs-travis-changes.e1": {
+                "name": "Outside-in through C–G–Am–F",
+                "desc": "The full Travis pattern across four chords, one bar each. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-changes.e2": {
+                "name": "Outside-in through G–Em–C–D",
+                "desc": "The same texture in a second progression; the thumb alone shows the new bass order. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-changes.e3": {
+                "name": "With a pinch on the first beat",
+                "desc": "Outside-in through C–G–Am–F with a thumb-and-finger pinch on the first stroke of every bar. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
             }
         },
         "pick": {
@@ -3668,7 +3831,8 @@
             "chordQuality": "Open chord-quality trainer",
             "functionalEar": "Open the functional ear trainer",
             "intervalTrainer": "Open the interval trainer",
-            "triadsTrack": "Open the Triads track"
+            "triadsTrack": "Open the Triads track",
+            "tapTheBeat": "Open Tap the Beat"
         },
         "hints": {
             "lickPent3Descent": "Lick: down through the box",
@@ -3730,7 +3894,8 @@
             "engine": {
                 "choice-quiz": "quiz",
                 "diagram-drill": "diagram",
-                "backing-improv": "loop"
+                "backing-improv": "loop",
+                "pattern-drill": "right-hand pattern"
             }
         },
         "lick": {
@@ -3978,6 +4143,18 @@
                     "intervals": "Intervals (4–6)",
                     "chords": "Chords (7–9)",
                     "music": "Music (10–12)"
+                }
+            },
+            "fingerstyle": {
+                "tab": "Fingerstyle",
+                "title": "Fingerstyle",
+                "description": "Learn fingerstyle guitar in 11 modules: right-hand posture and p-i-m-a naming, arpeggio patterns over open chords, planting, block chords, and Travis picking with alternating bass — patterns, quizzes and metronome drills.",
+                "promise": "Play your first right-hand patterns over open chords and work up to Travis picking with alternating bass.",
+                "duration": "About 2–3 months at 15 minutes a day",
+                "stages": {
+                    "hand": "Hand and thumb (1–3)",
+                    "patterns": "Arpeggio patterns (4–7)",
+                    "travis": "Alternating bass (8–11)"
                 }
             }
         },

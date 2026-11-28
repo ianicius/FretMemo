@@ -13,6 +13,7 @@ import { BLUES_CURRICULUM, BLUES_JAM, BLUES_JAM_ID } from "./blues";
 import { TRIADS_CURRICULUM } from "./triads";
 import { SEVENTHS_CURRICULUM } from "./sevenths";
 import { EAR_CURRICULUM } from "./ear";
+import { FINGERSTYLE_CURRICULUM } from "./fingerstyle";
 import { TRACK_META, type TrackMeta } from "./trackMeta";
 
 export interface Track extends TrackMeta {
@@ -77,6 +78,15 @@ export const TRACKS: Track[] = [
             { labelKey: "improv.tracks.ear.stages.intervals", from: 4, to: 6 },
             { labelKey: "improv.tracks.ear.stages.chords", from: 7, to: 9 },
             { labelKey: "improv.tracks.ear.stages.music", from: 10, to: 12 },
+        ],
+    },
+    {
+        ...TRACK_META.fingerstyle,
+        modules: FINGERSTYLE_CURRICULUM,
+        stages: [
+            { labelKey: "improv.tracks.fingerstyle.stages.hand", from: 1, to: 3 },
+            { labelKey: "improv.tracks.fingerstyle.stages.patterns", from: 4, to: 7 },
+            { labelKey: "improv.tracks.fingerstyle.stages.travis", from: 8, to: 11 },
         ],
     },
 ];

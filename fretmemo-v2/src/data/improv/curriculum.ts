@@ -39,6 +39,8 @@ export interface ChoiceQuizParams {
     answerOptions: number;
     /** Optional direction pin; "mixed" randomizes per question. */
     direction?: string;
+    /** Extra practice that never gates module completion (fingerstyle extras). */
+    nonGating?: boolean;
 }
 
 export interface DiagramShapeRef {
