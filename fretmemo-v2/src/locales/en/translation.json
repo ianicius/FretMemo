@@ -2425,6 +2425,28 @@
                 "promptFunction": "A cadence in {{key}} major, then a chord. Which function is it?",
                 "promptProgression": "A cadence in {{key}} major, then four chords. Which progression is it?",
                 "hint": "In {{key}} major: {{chord}}."
+            },
+            "pickBasics": {
+                "fingers": "Which right-hand finger plays string {{string}}?",
+                "bass": "Which string is the bass (root) string of chord {{chord}}?",
+                "altBass": "What is the alternating-bass (thumb) order for chord {{chord}}?",
+                "plantingUp": "The arpeggio moves UP (p→i→m→a). Which planting do we use?",
+                "plantingDown": "The arpeggio moves DOWN (a→m→i). Which planting do we use?",
+                "hintFingers": "The thumb (p) plays bass strings 6–4, index (i) string 3, middle (m) string 2, ring (a) string 1. String {{string}}: {{finger}}.",
+                "hintBass": "In {{chord}} the thumb starts on string {{bass}}; bass order: {{order}}.",
+                "hintAltBass": "{{chord}} cycles its bass strings as {{order}}.",
+                "hintPlantingUp": "Moving up → full planting: the i, m, a fingers land on their strings all at once before the thumb plays.",
+                "hintPlantingDown": "Moving down → sequential planting: each finger lands on its string just before playing it."
+            },
+            "pickPattern": {
+                "byEar": "Listen to the pattern played on chord {{chord}}. Which pattern is it?",
+                "byTab": "Which pattern is written {{notation}}?",
+                "hintPimaUp": "p-i-m-a up: thumb on the bass, then i, m, a walking up the strings.",
+                "hintPamiDown": "p-a-m-i down: thumb on the bass, then a, m, i walking back down.",
+                "hintPimami68": "p-i-m-a-m-i in 6/8: the six eighths of one bar, thumb first.",
+                "hintAltBassQuarters": "Alternating bass in quarters: the thumb alone cycles the chord's bass strings.",
+                "hintTravisOutsideIn": "Travis outside-in: the fingers come in from string 2 to string 1 between thumb hits.",
+                "hintTravisInsideOut": "Travis inside-out: the fingers start on string 1 and reach out to string 2 between thumb hits."
             }
         },
         "modules": {
@@ -3612,7 +3634,23 @@
             "threshold": "{{required}} full runs at {{bpm}} BPM or faster",
             "bar": "Bar {{bar}}",
             "legend": "thumb (p) plays the bass strings (amber); i, m, a are the index, middle and ring fingers (sky); an empty column: the strings ring on; ×: the string is muted in this chord",
-            "empty": "No pattern data for this exercise."
+            "empty": "No pattern data for this exercise.",
+            "q": {
+                "fingerP": "thumb (p)",
+                "fingerI": "index (i)",
+                "fingerM": "middle (m)",
+                "fingerA": "ring (a)",
+                "plantingFull": "Full planting",
+                "plantingSequential": "Sequential planting",
+                "pattern": {
+                    "pimaUp": "p-i-m-a up",
+                    "pamiDown": "p-a-m-i down",
+                    "pimami68": "p-i-m-a-m-i (6/8)",
+                    "altBassQuarters": "alternating bass (quarters)",
+                    "travisOutsideIn": "Travis outside-in",
+                    "travisInsideOut": "Travis inside-out"
+                }
+            }
         },
         "practiceLink": {
             "threshold": "Every position: ≥{{minAnswers}} answers, ≥{{minAccuracy}}% accuracy",

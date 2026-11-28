@@ -2439,6 +2439,28 @@
                 "promptFunction": "Kadencja w {{key}}-dur, potem akord. Jaka to funkcja?",
                 "promptProgression": "Kadencja w {{key}}-dur, potem cztery akordy. Jaka to progresja?",
                 "hint": "W {{key}}-dur: {{chord}}."
+            },
+            "pickBasics": {
+                "fingers": "Który palec prawej ręki gra strunę {{string}}?",
+                "bass": "Która struna jest basowa (pryma) w akordzie {{chord}}?",
+                "altBass": "Jaki jest porządek basu naprzemiennego (kciuk) dla akordu {{chord}}?",
+                "plantingUp": "Arpeggio idzie W GÓRĘ (p→i→m→a). Które przygotowanie palców (planting) stosujemy?",
+                "plantingDown": "Arpeggio idzie W DÓŁ (a→m→i). Które przygotowanie palców (planting) stosujemy?",
+                "hintFingers": "Kciuk (p) gra struny basowe 6–4, palec i — strunę 3, palec m — strunę 2, palec a — strunę 1. Struna {{string}}: {{finger}}.",
+                "hintBass": "W akordzie {{chord}} kciuk zaczyna na strunie {{bass}}; porządek basu: {{order}}.",
+                "hintAltBass": "Akord {{chord}} cykluje struny basu w porządku {{order}}.",
+                "hintPlantingUp": "Ruch w górę → pełne przygotowanie: palce i, m, a kładą się na struny wszystkie naraz, zanim kciuk zagra.",
+                "hintPlantingDown": "Ruch w dół → przygotowanie sekwencyjne: każdy palec kładzie się na swoją strunę tuż przed jej zagraniem."
+            },
+            "pickPattern": {
+                "byEar": "Posłuchaj wzoru granego na akordzie {{chord}}. Który to wzór?",
+                "byTab": "Który wzór ma zapis {{notation}}?",
+                "hintPimaUp": "p-i-m-a w górę: kciuk na basie, potem i, m, a kolejno na wyższych strunach.",
+                "hintPamiDown": "p-a-m-i w dół: kciuk na basie, potem a, m, i kolejno na niższych strunach.",
+                "hintPimami68": "p-i-m-a-m-i w 6/8: sześć ósemek jednego taktu, kciuk na początku.",
+                "hintAltBassQuarters": "Bas naprzemienny ćwierćnutami: sam kciuk cykluje struny basu akordu.",
+                "hintTravisOutsideIn": "Travis „z zewnątrz do środka”: palce wchodzą od struny 2 do struny 1 między uderzeniami kciuka.",
+                "hintTravisInsideOut": "Travis „od środka na zewnątrz”: palce zaczynają na strunie 1 i sięgają do struny 2 między uderzeniami kciuka."
             }
         },
         "modules": {
@@ -3626,7 +3648,23 @@
             "threshold": "{{required}} pełnych przejść w {{bpm}} BPM lub szybciej",
             "bar": "Takt {{bar}}",
             "legend": "kciuk (p) gra struny basowe (bursztynowy); i, m, a to palec wskazujący, środkowy i serdeczny (niebieski); pusta kolumna: struny wybrzmiewają; ×: struna wyciszona w tym chwycie",
-            "empty": "Brak danych wzoru dla tego ćwiczenia."
+            "empty": "Brak danych wzoru dla tego ćwiczenia.",
+            "q": {
+                "fingerP": "kciuk (p)",
+                "fingerI": "palec wskazujący (i)",
+                "fingerM": "palec środkowy (m)",
+                "fingerA": "palec serdeczny (a)",
+                "plantingFull": "Pełne przygotowanie",
+                "plantingSequential": "Sekwencyjne przygotowanie",
+                "pattern": {
+                    "pimaUp": "p-i-m-a w górę",
+                    "pamiDown": "p-a-m-i w dół",
+                    "pimami68": "p-i-m-a-m-i (6/8)",
+                    "altBassQuarters": "bas naprzemienny (ćwierćnuty)",
+                    "travisOutsideIn": "Travis „z zewnątrz do środka”",
+                    "travisInsideOut": "Travis „od środka na zewnątrz”"
+                }
+            }
         },
         "practiceLink": {
             "threshold": "Każda pozycja: co najmniej {{minAnswers}} odpowiedzi i {{minAccuracy}}% trafności",

@@ -17,6 +17,7 @@ import { Key, Note } from "tonal";
 import { generateBluesForm, generateBluesScale, generateBluesTones } from "./bluesQuestions";
 import { generateTriadInversion, generateVoiceLeading } from "./triadQuestions";
 import { generateEarChord, generateEarDegree, generateEarInterval, generateEarProgression } from "./earQuestions";
+import { generatePickBasics, generatePickPattern } from "./pickQuestions";
 import { tone, type SoundStep } from "./questionSound";
 
 /* ─────────── Seeded PRNG ─────────── */
@@ -372,10 +373,12 @@ export type ChoiceGeneratorId =
     | "earDegree"
     | "earInterval"
     | "earChord"
-    | "earProgression";
+    | "earProgression"
+    | "pickBasics"
+    | "pickPattern";
 
 export function listChoiceGeneratorIds(): ChoiceGeneratorId[] {
-    return ["keySig", "modes", "triadBuild", "chordScaleMajor", "triadType", "chordScaleMelodic", "chordScaleHarmonic", "tritone", "secondaryDom", "borrowed", "pivot", "coltrane", "bluesForm", "bluesTones", "bluesScale", "triadInversion", "voiceLeading", "earDegree", "earInterval", "earChord", "earProgression"];
+    return ["keySig", "modes", "triadBuild", "chordScaleMajor", "triadType", "chordScaleMelodic", "chordScaleHarmonic", "tritone", "secondaryDom", "borrowed", "pivot", "coltrane", "bluesForm", "bluesTones", "bluesScale", "triadInversion", "voiceLeading", "earDegree", "earInterval", "earChord", "earProgression", "pickBasics", "pickPattern"];
 }
 
 function generateKeySig(rng: Rng, direction: string): ChoiceQuestion {
@@ -1164,6 +1167,8 @@ function generateQuestion(generatorId: ChoiceGeneratorId, rng: Rng, direction: s
             case "earInterval": return rng.pick(["easy-up", "all", "harmonic"]);
             case "earChord": return rng.pick(["triads", "sevenths", "inversions"]);
             case "earProgression": return rng.pick(["function", "progression"]);
+            case "pickBasics": return rng.pick(["fingers", "bass", "altBass", "planting"]);
+            case "pickPattern": return rng.pick(["by-ear", "by-tab"]);
             default: return "mixed";
         }
     };
@@ -1220,6 +1225,8 @@ function generateQuestion(generatorId: ChoiceGeneratorId, rng: Rng, direction: s
         case "earInterval": return generateEarInterval(rng, pickDirection());
         case "earChord": return generateEarChord(rng, pickDirection());
         case "earProgression": return generateEarProgression(rng, pickDirection());
+        case "pickBasics": return generatePickBasics(rng, pickDirection());
+        case "pickPattern": return generatePickPattern(rng, pickDirection());
         default: return withKeySigVisual(generateKeySig(rng, "key-notes"));
     }
 }
