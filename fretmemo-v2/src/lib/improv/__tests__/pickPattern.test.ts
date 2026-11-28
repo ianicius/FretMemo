@@ -18,8 +18,8 @@ describe("resolvePattern", () => {
     it("never includes a string the chord shape mutes", () => {
         // C x32010 mutes string 6: open-pima loses only the thumb pluck.
         expect(resolvePattern(PICK_PATTERNS["open-pima"], PICK_CHORDS.C).map((event) => event.string)).toEqual([3, 2, 1]);
-        // D xx0232 mutes string 5: the third bass role of the alternating bass drops out.
-        expect(resolvePattern(PICK_PATTERNS["alt-bass-quarters"], PICK_CHORDS.D).map((event) => event.step)).toEqual([0, 1, 3]);
+        // Bass roles never drop: on D (bass 4-3-4-3) all four thumb beats resolve.
+        expect(resolvePattern(PICK_PATTERNS["alt-bass-quarters"], PICK_CHORDS.D).map((event) => event.string)).toEqual([4, 3, 4, 3]);
         for (const pattern of PATTERNS) {
             for (const chord of CHORDS) {
                 for (const event of resolvePattern(pattern, chord)) {
@@ -59,10 +59,11 @@ describe("patternSound", () => {
         expect(patternSound(PICK_PATTERNS["pinch-beat1"], PICK_CHORDS.G, 0.5)[0]?.midis).toEqual([43, 67]);
     });
 
-    it("turns a rest step into a silent SoundStep, keeping its slot", () => {
+    it("turns a null step into a silent SoundStep, keeping its slot", () => {
         const steps = patternSound(PICK_PATTERNS["block-chord"], PICK_CHORDS.Em, 0.5);
         expect(steps.slice(1)).toEqual([{ midis: [], seconds: 0.5 }, { midis: [], seconds: 0.5 }, { midis: [], seconds: 0.5 }]);
-        // A step whose only pluck hits a muted string stays silent, in place.
-        expect(patternSound(PICK_PATTERNS["alt-bass-quarters"], PICK_CHORDS.D, 0.25)[2]).toEqual({ midis: [], seconds: 0.25 });
+        // Every bass entry is fretted, so the thumb sounds on all four beats:
+        // B3 on D lands on string 4, open D3.
+        expect(patternSound(PICK_PATTERNS["alt-bass-quarters"], PICK_CHORDS.D, 0.25)[2]).toEqual({ midis: [50], seconds: 0.25 });
     });
 });

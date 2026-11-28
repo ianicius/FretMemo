@@ -51,17 +51,25 @@ describe("fingerstyle plan, phase 1: chord library", () => {
             for (const string of chord.bass) {
                 expect(string, `${chord.symbol} bass string`).toBeGreaterThanOrEqual(1);
                 expect(string, `${chord.symbol} bass string`).toBeLessThanOrEqual(6);
+                // Every bass string the thumb plays must be fretted in its own
+                // shape — a muted bass entry would make resolvePattern drop
+                // that beat silently.
+                expect(chord.frets[6 - string], `${chord.symbol} bass string ${string}`).toBeGreaterThanOrEqual(0);
             }
-            expect(chord.frets[6 - (chord.bass[0] as number)], `${chord.symbol} first bass string`).toBeGreaterThanOrEqual(0);
         }
     });
 
-    it("uses the alternating-bass orders of plan section 3", () => {
-        // Root on string 6 → 6-4-5-4; on string 5 → 5-4-6-4 (C may take the simpler 5-4-5-4); on string 4 → 4-3-5-3.
-        for (const symbol of ["E", "G", "Em"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([6, 4, 5, 4]);
-        for (const symbol of ["A", "Am"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([5, 4, 6, 4]);
-        for (const symbol of ["D", "Dm"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([4, 3, 5, 3]);
-        expect(["5,4,5,4", "5,4,6,4"]).toContain(PICK_CHORDS.C.bass.join(","));
+    it("uses alternating-bass orders kept on fretted strings", () => {
+        // Plan section 3's 5-4-6-4 and 4-3-5-3 name strings those shapes mute
+        // (string 6 on the A shapes, string 5 on the D shapes) — the thumb's
+        // third beat would drop out of resolution. The library keeps the
+        // root-fifth alternation on fretted strings, the way F, C7 and B7
+        // already do: root on string 6 → 6-4-5-4; on string 5 → 5-4-5-4
+        // (A7 alternates root and flat seventh → 5-3-5-3); on string 4 → 4-3-4-3.
+        for (const symbol of ["E", "G", "Em", "G7", "E7"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([6, 4, 5, 4]);
+        for (const symbol of ["A", "Am", "C", "C7", "B7"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([5, 4, 5, 4]);
+        for (const symbol of ["D", "Dm", "D7", "F"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([4, 3, 4, 3]);
+        expect(PICK_CHORDS.A7.bass, "A7").toEqual([5, 3, 5, 3]);
     });
 });
 
@@ -136,6 +144,17 @@ describe("every pattern against every chord", () => {
                     expect(event.fret, `${pattern.id} / ${chord.symbol} step ${event.step}`).toBeGreaterThanOrEqual(0);
                 }
             }
+        }
+    });
+
+    it("plays module 8's alt-bass-quarters with one event per beat on every chord", () => {
+        // Every bass entry is fretted (chord test above), so the gating
+        // pattern of module 8 never goes silent: all four thumb beats resolve,
+        // exactly one event per step.
+        for (const chord of CHORDS) {
+            if (chord.bass.length !== 4) continue;
+            const events = resolvePattern(PICK_PATTERNS["alt-bass-quarters"], chord);
+            expect(events.map((event) => event.step), `${chord.symbol} beats`).toEqual([0, 1, 2, 3]);
         }
     });
 
