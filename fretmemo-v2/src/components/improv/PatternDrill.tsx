@@ -8,7 +8,8 @@
  * with the notes of the step that sounds highlighted (the thumb's bass
  * note emphasized). "Listen" plays one full cycle of all bars; the
  * metronome loop runs a per-step lookahead scheduler with the same policy
- * as lib/improv/click.ts (click.ts itself stays untouched) and a run
+ * as lib/improv/click.ts (click.ts itself stays untouched) preceded by a
+ * count-in of one bar of the pattern's meter, and a run
  * counts after a full loop at `targetBpm` or faster, self-marked like the
  * voicing drill — no microphone this round, so passes carry the
  * "unverified" badge. Pieces (pieceId) arrive in phase 6 of the plan and
@@ -90,8 +91,9 @@ function buildBarSteps(pattern: PickPattern, chord: PickChord): BarStep[] {
     });
 }
 
-/** Triangle click straight to ctx.destination — same policy as lib/improv/click.ts. */
-function scheduleClick(ctx: AudioContext, when: number, accent: boolean): void {
+/** Triangle click straight to ctx.destination — same policy as lib/improv/click.ts.
+ * Returns the oscillator so a pending count-in click can be cancelled on Stop. */
+function scheduleClick(ctx: AudioContext, when: number, accent: boolean): OscillatorNode {
     const oscillator = ctx.createOscillator();
     const gain = ctx.createGain();
     oscillator.connect(gain);
@@ -102,6 +104,7 @@ function scheduleClick(ctx: AudioContext, when: number, accent: boolean): void {
     gain.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
     oscillator.start(when);
     oscillator.stop(when + 0.05);
+    return oscillator;
 }
 
 export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
@@ -154,6 +157,7 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
     const nextStepTimeRef = useRef(0);
     const scheduledRef = useRef(0);
     const timersRef = useRef<number[]>([]);
+    const countInNodesRef = useRef<OscillatorNode[]>([]);
     const listenCancelRef = useRef<(() => void) | null>(null);
 
     const clearTimers = () => {
@@ -172,6 +176,16 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
             clearInterval(intervalRef.current);
             intervalRef.current = null;
         }
+        // Abort a pending count-in: cancel the clicks scheduled but not sounding yet.
+        for (const node of countInNodesRef.current) {
+            try {
+                node.stop();
+                node.disconnect();
+            } catch {
+                // Already finished — nothing to cancel.
+            }
+        }
+        countInNodesRef.current = [];
         clearTimers();
         setPlaying(false);
         setCurrentStep(null);
@@ -245,17 +259,39 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
         stop();
         listenCancelRef.current?.();
         listenCancelRef.current = null;
+        let clock: { now(): number } | null = null;
         try {
             const ctx = getSoundEngineContext();
             audioRef.current = true;
-            clockRef.current = { now: () => ctx.currentTime };
+            clock = { now: () => ctx.currentTime };
         } catch {
             // Audio unavailable — the loop still highlights steps on the wall clock.
             audioRef.current = false;
-            clockRef.current = { now: () => performance.now() / 1000 };
+            clock = { now: () => performance.now() / 1000 };
         }
+        clockRef.current = clock;
+        if (!clock) return;
+        // Count-in (plan 5.2 "odliczanie, potem pętla"): one bar of the pattern's meter —
+        // meterBeats clicks at the current bpm, accent on the first — then the loop begins.
+        // Scheduled through this component's click policy instead of playCountInClicks so
+        // Stop/Start can cancel the pending clicks (playCountInClicks has no cancel handle);
+        // the same lead margin and click constants as playCountInClicks are kept.
         scheduledRef.current = 0;
-        nextStepTimeRef.current = (clockRef.current as { now(): number }).now() + 0.1;
+        const leadSec = 0.08;
+        const beatSec = 60 / Math.max(1, bpmRef.current);
+        const countInEnd = clock.now() + leadSec + meterBeats * beatSec;
+        countInNodesRef.current = [];
+        if (audioRef.current) {
+            for (let beat = 0; beat < meterBeats; beat += 1) {
+                try {
+                    const node = scheduleClick(getSoundEngineContext(), clock.now() + leadSec + beatSec * beat, beat === 0);
+                    countInNodesRef.current.push(node);
+                } catch {
+                    // Audio unavailable — the silent count-in still delays the loop start.
+                }
+            }
+        }
+        nextStepTimeRef.current = countInEnd;
         setPlaying(true);
         intervalRef.current = setInterval(() => tick(), 25);
         tick();
