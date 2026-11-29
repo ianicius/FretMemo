@@ -74,9 +74,9 @@ describe("fingerstyle plan, phase 1: chord library", () => {
 });
 
 describe("fingerstyle plan, phase 1: pattern registry", () => {
-    it("has the 15 plan patterns, each keyed by its own id", () => {
+    it("has the 16 plan patterns, each keyed by its own id", () => {
         expect(Object.keys(PICK_PATTERNS).sort()).toEqual([
-            "alt-bass-quarters", "block-chord", "im-eighths", "open-pima", "pami-down", "pim-34",
+            "alt-bass-quarters", "block-chord", "im-eighths", "im-eighths-s2", "open-pima", "pami-down", "pim-34",
             "pima-up", "pimami-68", "pinch-beat1", "pinch-beat13", "pinch-pa", "thumb-quarters",
             "travis-inside-out", "travis-outside-in", "travis-outside-in-pinch",
         ]);
@@ -94,6 +94,8 @@ describe("fingerstyle plan, phase 1: pattern registry", () => {
         expect(PICK_PATTERNS["pinch-pa"].steps).toEqual([[["p", "B1"], ["a", 1]], [["i", 3]], [["m", 2]], [["i", 3]]]);
         expect(PICK_PATTERNS["im-eighths"].steps).toEqual(
             [[["p", "B1"]], [["i", 1]], [["p", "B2"]], [["m", 1]], [["p", "B3"]], [["i", 1]], [["p", "B4"]], [["m", 1]]]);
+        expect(PICK_PATTERNS["im-eighths-s2"].steps).toEqual(
+            [[["p", "B1"]], [["i", 2]], [["p", "B2"]], [["m", 2]], [["p", "B3"]], [["i", 2]], [["p", "B4"]], [["m", 2]]]);
         expect(PICK_PATTERNS["alt-bass-quarters"].steps).toEqual([[["p", "B1"]], [["p", "B2"]], [["p", "B3"]], [["p", "B4"]]]);
         expect(PICK_PATTERNS["pinch-beat1"].steps).toEqual([[["p", "B1"], ["a", 1]], [["p", "B2"]], [["p", "B3"]], [["p", "B4"]]]);
         expect(PICK_PATTERNS["pinch-beat13"].steps).toEqual([[["p", "B1"], ["a", 1]], [["p", "B2"]], [["p", "B3"], ["a", 1]], [["p", "B4"]]]);

@@ -3753,7 +3753,7 @@
             },
             "fs-alt-bass.e2": {
                 "name": "Quiz: alternating-bass order",
-                "desc": "For the given chord, pick the string order the thumb cycles through. Extra practice."
+                "desc": "For the given chord, pick the string order the thumb cycles through."
             },
             "fs-travis-pinch.e1": {
                 "name": "Pinch on beat one",

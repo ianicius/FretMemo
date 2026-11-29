@@ -147,7 +147,7 @@ export const FINGERSTYLE_CURRICULUM: ImprovModule[] = [
         supplementary: [TAP_THE_BEAT],
         exercises: [
             patternDrill("fs-alt-bass", "e1", "alt-bass-quarters", ["C", "G", "D", "Am", "E"], 80),
-            pickQuiz("fs-alt-bass", "e2", "pickBasics", "altBass", { nonGating: true }),
+            pickQuiz("fs-alt-bass", "e2", "pickBasics", "altBass"),
         ],
     },
     {

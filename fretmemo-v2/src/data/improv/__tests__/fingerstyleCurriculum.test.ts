@@ -34,6 +34,40 @@ const RHYTHM_ATTESTATION = {
     en: "A verified pass attests the rhythm of the hits, not string accuracy.",
 };
 
+/**
+ * The plan's gating split (section 3 tables): the DODATKOWE column, and
+ * nothing else, is non-gating. Round 4 revision guard — the module 8 quiz
+ * stands in the BRAMKUJĄCE column, so it gates.
+ */
+const EXPECTED_NON_GATING: Record<string, string[]> = {
+    "fs-hand": [],
+    "fs-thumb": [],
+    "fs-arp-up": ["fs-arp-up.e3"],
+    "fs-planting": ["fs-planting.e3"],
+    "fs-pinch": [],
+    "fs-arp-changes": ["fs-arp-changes.e3"],
+    "fs-im": ["fs-im.e2"],
+    "fs-alt-bass": [],
+    "fs-travis-pinch": [],
+    "fs-travis-sync": ["fs-travis-sync.e3"],
+    "fs-travis-changes": ["fs-travis-changes.e3"],
+};
+
+/** Gating exercises per module (plan section 3, BRAMKUJĄCE column). */
+const EXPECTED_GATING_COUNT: Record<string, number> = {
+    "fs-hand": 2,
+    "fs-thumb": 2,
+    "fs-arp-up": 2,
+    "fs-planting": 2,
+    "fs-pinch": 2,
+    "fs-arp-changes": 2,
+    "fs-im": 1,
+    "fs-alt-bass": 2,
+    "fs-travis-pinch": 2,
+    "fs-travis-sync": 2,
+    "fs-travis-changes": 2,
+};
+
 const exercises = FINGERSTYLE_CURRICULUM.flatMap((module) => module.exercises);
 const drills = exercises.filter((exercise) => exercise.engine === "pattern-drill");
 const quizzes = exercises.filter((exercise) => exercise.engine === "choice-quiz");
@@ -53,6 +87,32 @@ describe("fingerstyle curriculum", () => {
             expect(module.exercises.every((exercise) => exercise.id.startsWith(`${module.id}.`)), module.id).toBe(true);
             expect(module.exercises.some((exercise) => !isNonGating(exercise)), module.id).toBe(true);
         });
+    });
+
+    it("splits gating from extra exercises exactly as the plan's tables do (only the DODATKOWE column is non-gating)", () => {
+        expect(Object.keys(EXPECTED_NON_GATING)).toEqual(EXPECTED_ORDER);
+        expect(Object.keys(EXPECTED_GATING_COUNT)).toEqual(EXPECTED_ORDER);
+        for (const module of FINGERSTYLE_CURRICULUM) {
+            const expectedExtras = EXPECTED_NON_GATING[module.id];
+            // Each exercise either sits in the plan's extra column or gates — there is no third state.
+            for (const exercise of module.exercises) {
+                expect(isNonGating(exercise), exercise.id).toBe(expectedExtras.includes(exercise.id));
+            }
+            const extras = module.exercises.filter((exercise) => isNonGating(exercise)).map((exercise) => exercise.id).sort();
+            expect(extras, module.id).toEqual(expectedExtras);
+            const gating = module.exercises.filter((exercise) => !isNonGating(exercise)).length;
+            expect(gating, module.id).toBe(EXPECTED_GATING_COUNT[module.id]);
+        }
+        // The wording follows the data: a description calls its exercise extra exactly when it is non-gating.
+        const locales = { pl, en };
+        const extraMarker = { pl: "dodatkow", en: "extra practice" };
+        for (const key of ["pl", "en"] as const) {
+            const ex = exMap(locales[key]);
+            for (const exercise of exercises) {
+                const mentionsExtra = ex[exercise.id]?.desc.toLowerCase().includes(extraMarker[key]);
+                expect(mentionsExtra, `${key} ${exercise.id}`).toBe(isNonGating(exercise));
+            }
+        }
     });
 
     it("keeps every pattern drill inside the pattern and chord libraries, with the plan's tempo thresholds", () => {
