@@ -2841,9 +2841,9 @@
                 "theory": "Now the pattern runs through chord changes, and the right hand takes no break between them. The fingers keep the rhythm while the left hand changes the chord at the same pace — start slowly until both hands agree. Change the chord exactly on the first stroke of the new bar. The Am–C–D–F progression is the harmony of House of the Rising Sun; keep it in mind on the first pattern."
             },
             "fs-im": {
-                "name": "Alternating i-m",
-                "term": "Alternating i-m",
-                "theory": "Alternating i-m is the core finger technique: the index and middle fingers strike the same string in turn, like a pick in down-up. Behind them the thumb walks the bass in eighths, giving the fingers a steady rhythmic frame. Learn it on one string first, then move to string 2 — the motion stays, only the target changes. Play slowly with the metronome until i and m sound the same."
+                "name": "Alternating i-m with thumb bass",
+                "term": "Alternating i-m with thumb bass",
+                "theory": "Alternating i-m is, in Shearer's order, the step after the thumb alone: first the thumb, then i-m, then i-m-a, with alternation against the thumb last. The pattern of this module is eight eighth notes to the bar on one string, i and m taking turns from the first stroke; the thumb plays the bass only once per bar, on beat one, together with the first i. Thumb and finger struck together is a pinch — the gesture David Hamburger teaches on beat one. Two fingers on one string depart from the starting point, where i plays string 3 and m string 2; in the literature that is the split players move away from later. Practise on one chord, with the thumb alone first, at an even rhythm with the metronome, and raise the tempo only once both fingers play evenly."
             },
             "fs-alt-bass": {
                 "name": "Alternating thumb bass",
@@ -3741,11 +3741,11 @@
             },
             "fs-im.e1": {
                 "name": "i-m eighths on string 1",
-                "desc": "The thumb walks the bass in eighths while the i and m fingers alternate on string 1. A verified pass attests the rhythm of the hits, not string accuracy."
+                "desc": "Eight eighth notes to the bar: on beat one the thumb plays its only bass note of the bar together with the first i; then i and m take turns on string 1 to the end of the bar. A verified pass attests the rhythm of the hits, not string accuracy."
             },
             "fs-im.e2": {
-                "name": "The same on string 2",
-                "desc": "The same i-m pattern moved to string 2 — the motion stays the same. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
+                "name": "i-m eighths on string 2",
+                "desc": "The same rhythm on string 2: the thumb plays the bass once per bar, together with the first i; then i and m take turns to the end of the bar. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
             },
             "fs-alt-bass.e1": {
                 "name": "Alternating bass on C, G, D, Am and E",

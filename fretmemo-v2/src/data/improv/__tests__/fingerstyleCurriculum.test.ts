@@ -68,6 +68,121 @@ const EXPECTED_GATING_COUNT: Record<string, number> = {
     "fs-travis-changes": 2,
 };
 
+/**
+ * The BRAMKUJĄCE and DODATKOWE cells of the plan's three tables (section 3,
+ * stages I–III), read from the plan itself — not from fingerstyle.ts. A
+ * module's exercises stand in cell order: the gating cell first, then the
+ * DODATKOWE cell. Reading rules: the tempo in parentheses is the pass
+ * threshold (targetBpm); chords joined by a dash or a comma run one per bar,
+ * so "na Am i E" is the two one-bar chords Am and E; a quiz cell names its
+ * generator or its direction ("ze słuchu" = by-ear, "z zapisu" = by-tab),
+ * and a direction belongs to one generator (plan 5.3); "L" is a link, not an
+ * exercise, and "—" is nothing. Where a cell names no chord, tempo or
+ * pattern, the entry takes the one stated earlier in the row and the comment
+ * above says so.
+ */
+type PlanExercise =
+    | { patternId: string; chords: string[]; targetBpm: number; extra?: true }
+    | { quiz: [generatorId: "pickBasics" | "pickPattern", direction: string]; gating: boolean };
+
+interface PlanModule {
+    exercises: PlanExercise[];
+    /** The "L" entry of the DODATKOWE cell, when the cell has one. */
+    link?: string;
+}
+
+const PLAN_MODULES: Record<string, PlanModule> = {
+    /* ─────────── Stage I: right hand and thumb ─────────── */
+    "fs-hand": {
+        // Gating: Q pickBasics - which finger plays which string; W open strings p-i-m-a (60). The cell names no chord: Em, on which all four open strings sound.
+        exercises: [
+            { quiz: ["pickBasics", "fingers"], gating: true },
+            { patternId: "open-pima", chords: ["Em"], targetBpm: 60 },
+        ],
+    },
+    "fs-thumb": {
+        // Gating: Q pickBasics - the bass string of the chord; W thumb in quarters through Em-Am-D-G (70). Extra: L "Tap the Beat".
+        exercises: [
+            { quiz: ["pickBasics", "bass"], gating: true },
+            { patternId: "thumb-quarters", chords: ["Em", "Am", "D", "G"], targetBpm: 70 },
+        ],
+        link: "/rhythm/tap-beat",
+    },
+    "fs-arp-up": {
+        // Gating: W p-i-m-a on Am and E (70); W p-a-m-i (70) - the cell names no chord: the Am and E of the first drill. Extra: Q recognise the pattern by ear.
+        exercises: [
+            { patternId: "pima-up", chords: ["Am", "E"], targetBpm: 70 },
+            { patternId: "pami-down", chords: ["Am", "E"], targetBpm: 70 },
+            { quiz: ["pickPattern", "by-ear"], gating: false },
+        ],
+    },
+
+    /* ─────────── Stage II: arpeggio patterns ─────────── */
+    "fs-planting": {
+        // Gating: W p-i-m-a-m-i in 6/8 on Am (60); W p-i-m in 3/4 (80) - the cell names no chord: the Am of the first drill. Extra: Q pickBasics - which planting when.
+        exercises: [
+            { patternId: "pimami-68", chords: ["Am"], targetBpm: 60 },
+            { patternId: "pim-34", chords: ["Am"], targetBpm: 80 },
+            { quiz: ["pickBasics", "planting"], gating: false },
+        ],
+    },
+    "fs-pinch": {
+        // Gating: W block chords on C-G7 (60); W p+a, then i-m (70) - the cell names no chord: the C and G7 of the first drill. Extra: none.
+        exercises: [
+            { patternId: "block-chord", chords: ["C", "G7"], targetBpm: 60 },
+            { patternId: "pinch-pa", chords: ["C", "G7"], targetBpm: 70 },
+        ],
+    },
+    "fs-arp-changes": {
+        // Gating: W p-i-m-a-m-i through Am-C-D-F (60); W p-i-m-a through C-Am-F-G (80). Extra: Q recognise the pattern from notation.
+        exercises: [
+            { patternId: "pimami-68", chords: ["Am", "C", "D", "F"], targetBpm: 60 },
+            { patternId: "pima-up", chords: ["C", "Am", "F", "G"], targetBpm: 80 },
+            { quiz: ["pickPattern", "by-tab"], gating: false },
+        ],
+    },
+    "fs-im": {
+        // Gating: W i-m in eighths on string 1 over the bass (70) - the cell names no chord: G. Extra: W the same on string 2 - no chord or tempo in the cell: G and 70 of the gating drill.
+        exercises: [
+            { patternId: "im-eighths", chords: ["G"], targetBpm: 70 },
+            { patternId: "im-eighths-s2", chords: ["G"], targetBpm: 70, extra: true },
+        ],
+    },
+
+    /* ─────────── Stage III: alternating bass (Travis picking) ─────────── */
+    "fs-alt-bass": {
+        // Gating: W alternating bass on C, G, D, Am, E (80); Q pickBasics - the chord's bass-string order. Extra: L "Tap the Beat" only.
+        exercises: [
+            { patternId: "alt-bass-quarters", chords: ["C", "G", "D", "Am", "E"], targetBpm: 80 },
+            { quiz: ["pickBasics", "altBass"], gating: true },
+        ],
+        link: "/rhythm/tap-beat",
+    },
+    "fs-travis-pinch": {
+        // Gating: W a pinch on beat one (70); W on beats one and three (70) - the cells name no chord: C for both.
+        exercises: [
+            { patternId: "pinch-beat1", chords: ["C"], targetBpm: 70 },
+            { patternId: "pinch-beat13", chords: ["C"], targetBpm: 70 },
+        ],
+    },
+    "fs-travis-sync": {
+        // Gating: W outside-in on C (60); W inside-out on C (60). Extra: Q recognise the pattern by ear.
+        exercises: [
+            { patternId: "travis-outside-in", chords: ["C"], targetBpm: 60 },
+            { patternId: "travis-inside-out", chords: ["C"], targetBpm: 60 },
+            { quiz: ["pickPattern", "by-ear"], gating: false },
+        ],
+    },
+    "fs-travis-changes": {
+        // Gating: W outside-in through C-G-Am-F (70); W through G-Em-C-D (70) - the cell names no pattern: outside-in of the first drill. Extra: W with a pinch at the top of the bar - no chord or tempo in the cell: C-G-Am-F and 70 of the first drill.
+        exercises: [
+            { patternId: "travis-outside-in", chords: ["C", "G", "Am", "F"], targetBpm: 70 },
+            { patternId: "travis-outside-in", chords: ["G", "Em", "C", "D"], targetBpm: 70 },
+            { patternId: "travis-outside-in-pinch", chords: ["C", "G", "Am", "F"], targetBpm: 70, extra: true },
+        ],
+    },
+};
+
 const exercises = FINGERSTYLE_CURRICULUM.flatMap((module) => module.exercises);
 const drills = exercises.filter((exercise) => exercise.engine === "pattern-drill");
 const quizzes = exercises.filter((exercise) => exercise.engine === "choice-quiz");
@@ -128,6 +243,36 @@ describe("fingerstyle curriculum", () => {
             // defaultBpm = targetBpm − 15, floored at 40; a run needs the target tempo.
             expect(params.defaultBpm).toBe(Math.max(40, params.targetBpm - 15));
             expect(params.requiredRuns).toBeGreaterThanOrEqual(1);
+        }
+    });
+
+    it("pins every drill and quiz of modules 1–11 to the plan's tables (section 3, stages I–III)", () => {
+        expect(Object.keys(PLAN_MODULES)).toEqual(EXPECTED_ORDER);
+        for (const module of FINGERSTYLE_CURRICULUM) {
+            const plan = PLAN_MODULES[module.id] as PlanModule;
+            expect(module.exercises, module.id).toHaveLength(plan.exercises.length);
+            // An "L" cell is a link and no exercise; a "—" cell adds nothing.
+            expect((module.supplementary ?? []).map((link) => link.href), `${module.id} links`).toEqual(plan.link ? [plan.link] : []);
+            module.exercises.forEach((exercise, index) => {
+                const cell = plan.exercises[index] as PlanExercise;
+                const at = `${module.id} exercise ${index + 1}`;
+                if ("quiz" in cell) {
+                    const [generatorId, direction] = cell.quiz;
+                    expect(exercise.engine, at).toBe("choice-quiz");
+                    const params = exercise.params as ChoiceQuizParams;
+                    expect(params.generatorId, at).toBe(generatorId);
+                    expect(params.direction, at).toBe(direction);
+                    // A quiz gates in the BRAMKUJĄCE column and is extra in the DODATKOWE one.
+                    expect(isNonGating(exercise), at).toBe(!cell.gating);
+                    return;
+                }
+                expect(exercise.engine, at).toBe("pattern-drill");
+                const params = exercise.params as PatternDrillParams;
+                expect(params.patternId, at).toBe(cell.patternId);
+                expect(params.chords, at).toEqual(cell.chords);
+                expect(params.targetBpm, at).toBe(cell.targetBpm);
+                expect(isNonGating(exercise), at).toBe(Boolean(cell.extra));
+            });
         }
     });
 

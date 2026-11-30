@@ -4,7 +4,7 @@
  * that alternating-thumb (Travis) patterns cycle through. The order follows
  * the family of the root's string, for every chord of the library: root on
  * string 6 → 6-4-5-4, root on string 5 → 5-4-5-4, root on string 4 →
- * 4-3-4-3. The orders stay on fretted strings only, because the plan section
+ * 4-3-4-3. The orders use strings the shape plays (fretted or open), because the plan section
  * 3 variants 5-4-6-4 / 4-3-5-3 name strings those shapes mute, and a bass
  * role on a muted string would drop out of resolution. Data only — resolving
  * patterns against chords lives in lib/improv/pickPattern.ts, guarded by

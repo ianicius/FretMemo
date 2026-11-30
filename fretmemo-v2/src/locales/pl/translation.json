@@ -2855,9 +2855,9 @@
                 "theory": "Teraz wzór idzie przez zmiany akordów, a prawa ręka nie robi między nimi przerwy. Palce trzymają rytm, a lewa ręka zmienia chwyt w tym samym tempie — zacznij wolno, aż obie ręce się dogadają. Zmieniaj akord dokładnie na pierwszym uderzeniu nowego taktu. Progresja Am–C–D–F to harmonia „House of the Rising Sun”; możesz o niej pomyśleć przy pierwszym wzorze."
             },
             "fs-im": {
-                "name": "Naprzemienne i-m",
-                "term": "Alternating i-m",
-                "theory": "Naprzemienne i-m to technika-podstawa palców: wskazujący i środkowy zamiennie uderzają tę samą strunę, jak kostka w ruchu w dół i w górę. Kciuk w tle idzie basem w ósemkach, więc palce mają stabilną ramę rytmiczną. Naucz się tego najpierw na jednej strunie, potem przenieś na strunę 2 — ruch ten sam, zmienia się tylko cel. Graj wolno z metronomem, aż i i m brzmią jednakowo."
+                "name": "Naprzemienne i-m z basem kciuka",
+                "term": "Alternating i-m with thumb bass",
+                "theory": "Naprzemienne i-m to w kolejności Shearera krok po samym kciuku: najpierw kciuk, potem i-m, potem i-m-a, a naprzemienność z kciukiem dopiero na końcu. Wzór tego modułu to osiem ósemek na takt na jednej strunie, i oraz m na zmianę od pierwszego uderzenia; kciuk gra bas tylko raz na takt, na „raz”, razem z pierwszym i. Kciuk i palec uderzone razem to szczypnięcie — gest, którego na „raz” uczy David Hamburger. Dwa palce na jednej strunie odstępują od punktu wyjścia, w którym i gra strunę 3, a m strunę 2; według literatury od tego podziału odchodzi się właśnie później. Ćwicz na jednym akordzie, najpierw z samym kciukiem, w równym rytmie z metronomem, i podnoś tempo dopiero, gdy oba palce grają równo."
             },
             "fs-alt-bass": {
                 "name": "Bas naprzemienny kciuka",
@@ -3755,11 +3755,11 @@
             },
             "fs-im.e1": {
                 "name": "i-m ósemkami na strunie 1",
-                "desc": "Kciuk idzie basem w ósemkach, a palce i-m zamiennie uderzają strunę 1. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+                "desc": "Osiem ósemek na takt: na „raz” kciuk uderza bas, tylko raz w takcie, razem z pierwszym i; potem i oraz m na zmianę grają strunę 1 do końca taktu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
             },
             "fs-im.e2": {
-                "name": "To samo na strunie 2",
-                "desc": "Ten sam wzór i-m, cel przeniesiony na strunę 2 — ruch zostaje ten sam. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
+                "name": "i-m ósemkami na strunie 2",
+                "desc": "Ten sam rytm na strunie 2: kciuk uderza bas raz na takt, razem z pierwszym i, a potem i oraz m na zmianę grają do końca taktu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
             },
             "fs-alt-bass.e1": {
                 "name": "Bas naprzemienny na C, G, D, Am i E",

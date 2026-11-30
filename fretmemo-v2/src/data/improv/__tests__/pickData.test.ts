@@ -115,10 +115,11 @@ describe("fingerstyle plan, phase 1: pattern registry", () => {
         expect(PICK_PATTERNS["pim-34"].steps).toEqual([[["p", "B1"]], [["i", 3]], [["m", 2]]]);
         expect(PICK_PATTERNS["block-chord"].steps).toEqual([[["p", "B1"], ["i", 3], ["m", 2], ["a", 1]], null, null, null]);
         expect(PICK_PATTERNS["pinch-pa"].steps).toEqual([[["p", "B1"], ["a", 1]], [["i", 3]], [["m", 2]], [["i", 3]]]);
+        // Module 7 (plan row: i-m in eighths on one string, thumb bass once per bar): a p+i pinch on the first eighth, then m i m i m i m.
         expect(PICK_PATTERNS["im-eighths"].steps).toEqual(
-            [[["p", "B1"]], [["i", 1]], [["p", "B2"]], [["m", 1]], [["p", "B3"]], [["i", 1]], [["p", "B4"]], [["m", 1]]]);
+            [[["p", "B1"], ["i", 1]], [["m", 1]], [["i", 1]], [["m", 1]], [["i", 1]], [["m", 1]], [["i", 1]], [["m", 1]]]);
         expect(PICK_PATTERNS["im-eighths-s2"].steps).toEqual(
-            [[["p", "B1"]], [["i", 2]], [["p", "B2"]], [["m", 2]], [["p", "B3"]], [["i", 2]], [["p", "B4"]], [["m", 2]]]);
+            [[["p", "B1"], ["i", 2]], [["m", 2]], [["i", 2]], [["m", 2]], [["i", 2]], [["m", 2]], [["i", 2]], [["m", 2]]]);
         expect(PICK_PATTERNS["alt-bass-quarters"].steps).toEqual([[["p", "B1"]], [["p", "B2"]], [["p", "B3"]], [["p", "B4"]]]);
         expect(PICK_PATTERNS["pinch-beat1"].steps).toEqual([[["p", "B1"], ["a", 1]], [["p", "B2"]], [["p", "B3"]], [["p", "B4"]]]);
         expect(PICK_PATTERNS["pinch-beat13"].steps).toEqual([[["p", "B1"], ["a", 1]], [["p", "B2"]], [["p", "B3"], ["a", 1]], [["p", "B4"]]]);
