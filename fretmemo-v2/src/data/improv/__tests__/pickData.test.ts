@@ -63,13 +63,36 @@ describe("fingerstyle plan, phase 1: chord library", () => {
         // Plan section 3's 5-4-6-4 and 4-3-5-3 name strings those shapes mute
         // (string 6 on the A shapes, string 5 on the D shapes) — the thumb's
         // third beat would drop out of resolution. The library keeps the
-        // root-fifth alternation on fretted strings, the way F, C7 and B7
-        // already do: root on string 6 → 6-4-5-4; on string 5 → 5-4-5-4
-        // (A7 alternates root and flat seventh → 5-3-5-3); on string 4 → 4-3-4-3.
+        // two-string alternation on fretted strings, the way F, C7 and B7
+        // already do: root on string 6 → 6-4-5-4; on string 5 → 5-4-5-4;
+        // on string 4 → 4-3-4-3.
         for (const symbol of ["E", "G", "Em", "G7", "E7"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([6, 4, 5, 4]);
-        for (const symbol of ["A", "Am", "C", "C7", "B7"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([5, 4, 5, 4]);
+        for (const symbol of ["A", "A7", "Am", "C", "C7", "B7"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([5, 4, 5, 4]);
         for (const symbol of ["D", "Dm", "D7", "F"]) expect(PICK_CHORDS[symbol].bass, symbol).toEqual([4, 3, 4, 3]);
-        expect(PICK_CHORDS.A7.bass, "A7").toEqual([5, 3, 5, 3]);
+    });
+
+    it("gives every chord the family order of its root's string, each entry a played chord tone", () => {
+        // Plan section 3 groups the orders by the string of the root, with no
+        // exception: root on string 6 → 6-4-5-4, on string 5 → 5-4-5-4, on
+        // string 4 → 4-3-4-3. The first bass entry is the string that sounds
+        // the root, and every entry names a string the shape plays that
+        // sounds a chord tone per tonal.
+        const FAMILY: Record<number, number[]> = { 6: [6, 4, 5, 4], 5: [5, 4, 5, 4], 4: [4, 3, 4, 3] };
+        for (const chord of CHORDS) {
+            const parsed = Chord.get(chord.symbol);
+            expect(parsed.empty, chord.symbol).toBe(false);
+            // Pitch classes only, so enharmonic spellings match.
+            const tones = new Set(parsed.notes.map((note) => Note.chroma(note)));
+            const sounds = (string: number): number => (openStringMidi(string) + chord.frets[6 - string]) % 12;
+            const first = chord.bass[0] as number;
+            expect(chord.frets[6 - first], `${chord.symbol} first bass string`).toBeGreaterThanOrEqual(0);
+            expect(sounds(first), `${chord.symbol} first bass note`).toBe(Note.chroma(parsed.tonic as string));
+            expect(chord.bass, `${chord.symbol} bass order`).toEqual(FAMILY[first]);
+            for (const string of chord.bass) {
+                expect(chord.frets[6 - string], `${chord.symbol} bass string ${string}`).toBeGreaterThanOrEqual(0);
+                expect(tones.has(sounds(string)), `${chord.symbol} bass string ${string}`).toBe(true);
+            }
+        }
     });
 });
 

@@ -1,13 +1,14 @@
 /**
  * Fingerstyle plan, phase 1: the open-chord library of the pattern-drill
  * engine. Each chord is one playable open shape plus the bass-string order
- * that alternating-thumb (Travis) patterns cycle through. The plan section 3
- * orders stay on fretted strings only — root on string 6 → 6-4-5-4, on
- * string 5 → 5-4-5-4 (A7 alternates root and flat seventh: 5-3-5-3), on
- * string 4 → 4-3-4-3 — because the 5-4-6-4 / 4-3-5-3 variants name strings
- * those shapes mute, and a bass role on a muted string would drop out of
- * resolution. Data only — resolving patterns against chords lives in
- * lib/improv/pickPattern.ts, guarded by pickData.test.ts.
+ * that alternating-thumb (Travis) patterns cycle through. The order follows
+ * the family of the root's string, for every chord of the library: root on
+ * string 6 → 6-4-5-4, root on string 5 → 5-4-5-4, root on string 4 →
+ * 4-3-4-3. The orders stay on fretted strings only, because the plan section
+ * 3 variants 5-4-6-4 / 4-3-5-3 name strings those shapes mute, and a bass
+ * role on a muted string would drop out of resolution. Data only — resolving
+ * patterns against chords lives in lib/improv/pickPattern.ts, guarded by
+ * pickData.test.ts.
  */
 
 /** An open chord shape with its alternating-bass string order. */
@@ -36,7 +37,7 @@ export const PICK_CHORDS: Record<string, PickChord> = {
     C7: { symbol: "C7", frets: [-1, 3, 2, 3, 1, 0], bass: [5, 4, 5, 4] }, // x32310
     D7: { symbol: "D7", frets: [-1, -1, 0, 2, 1, 2], bass: [4, 3, 4, 3] }, // xx0212
     E7: { symbol: "E7", frets: [0, 2, 0, 1, 0, 0], bass: [6, 4, 5, 4] }, // 020100
-    A7: { symbol: "A7", frets: [-1, 0, 2, 0, 2, 0], bass: [5, 3, 5, 3] }, // x02020
+    A7: { symbol: "A7", frets: [-1, 0, 2, 0, 2, 0], bass: [5, 4, 5, 4] }, // x02020
     B7: { symbol: "B7", frets: [-1, 2, 1, 2, 0, 2], bass: [5, 4, 5, 4] }, // x21202
 };
 

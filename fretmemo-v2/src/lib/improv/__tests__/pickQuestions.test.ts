@@ -68,17 +68,19 @@ describe("pick quiz generators (fingerstyle plan, phase 3)", () => {
         }
     });
 
-    it("altBass asks for the chord's own order; the data carries 4 distinct orders, so the trim keeps it", () => {
+    it("altBass asks for the chord's own order; the data carries 3 distinct orders, so the trim keeps it", () => {
         const orders = new Set(Object.values(PICK_CHORDS).map((chord) => chord.bass.join("-")));
-        expect([...orders].sort()).toEqual(["4-3-4-3", "5-3-5-3", "5-4-5-4", "6-4-5-4"]);
+        expect([...orders].sort()).toEqual(["4-3-4-3", "5-4-5-4", "6-4-5-4"]);
         for (const question of quiz("pickBasics", "altBass")) {
             const chord = pickChord(String(question.promptValues.chord));
             expect(chord, String(question.promptValues.chord)).toBeDefined();
             const correct = chord?.bass.join("-");
             expect(answer(question)).toBe(correct);
             expect(question.options).toContain(correct);
-            // Correct order + the three distinct other orders = exactly four options.
-            expect(question.options).toHaveLength(4);
+            // Correct order + the two distinct other orders = exactly three options,
+            // every one a real order of a real chord (no invented distractors).
+            expect(question.options).toHaveLength(3);
+            expect(new Set(question.options), String(question.promptValues.chord)).toEqual(orders);
         }
     });
 

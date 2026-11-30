@@ -61,9 +61,10 @@ export function generatePickBasics(rng: Rng, direction: string): ChoiceQuestion 
     if (direction === "altBass") {
         const chord = rng.pick(CHORDS);
         const correct = chord.bass.join("-");
-        // The 15 chords carry four distinct orders (6-4-5-4, 5-4-5-4, 4-3-4-3,
-        // 5-3-5-3), so every chord has exactly three distinct other orders to
-        // distract with — the correct order always survives the option trim.
+        // The 15 chords carry three distinct orders (6-4-5-4, 5-4-5-4, 4-3-4-3),
+        // so every chord has exactly two distinct other orders to distract
+        // with — three options, each a real order of a real chord, and the
+        // correct order always survives the option trim.
         const others = [...new Set(CHORDS.filter((item) => item.symbol !== chord.symbol).map((item) => item.bass.join("-")))];
         return {
             id: "pickBasics",
