@@ -1,26 +1,11 @@
+import * as amplitude from "@amplitude/unified";
+
 type AnalyticsEventProps = Record<string, unknown>;
-
-interface AmplitudeIdentify {
-    set: (key: string, value: unknown) => void;
-}
-
-interface AmplitudeClient {
-    track: (eventName: string, eventProps?: AnalyticsEventProps) => void;
-    setUserId?: (userId: string | null) => void;
-    identify?: (identify: AmplitudeIdentify) => void;
-    Identify?: new () => AmplitudeIdentify;
-}
-
-interface AnalyticsRuntimeConfig {
-    replaySampleRate?: number;
-}
 
 type GtagFn = (command: string, eventName: string, params?: Record<string, unknown>) => void;
 
 declare global {
     interface Window {
-        amplitude?: AmplitudeClient;
-        __fretmemoAnalyticsConfig?: AnalyticsRuntimeConfig;
         gtag?: GtagFn;
     }
 }
@@ -35,12 +20,34 @@ const ATTRIBUTION_LAST_TOUCH_KEY = "fretmemo_v2_attr_last_touch";
 const APP_VERSION = "v2";
 const WEB_VITAL_SAMPLE_RATE = 0.1;
 const MAX_FRONTEND_ERRORS_PER_PAGE = 10;
+const MAX_PENDING_ANALYTICS_ACTIONS = 200;
+
+const DEFAULT_API_KEY = "1255f59dc08d681f1d7d257f2a82e84c";
+// The fallback key belongs to a US data-center project (verified 2026-11-28:
+// EU endpoint rejects it with "Invalid API key"). Pointing it at the EU DC
+// would silently drop all data; override via VITE_AMPLITUDE_SERVER_ZONE=EU
+// only together with an EU-project key.
+const DEFAULT_SERVER_ZONE = "US";
+const DEFAULT_REPLAY_SAMPLE_RATE = 0.2;
+
+interface AnalyticsSdkConfig {
+    apiKey: string;
+    serverZone: "US" | "EU";
+    replaySampleRate: number;
+}
 
 let initialized = false;
+let amplitudeReady = false;
 let gaManualRouteTrackingInitialized = false;
 let globalErrorTrackingInstalled = false;
 let webVitalsTrackingInstalled = false;
 let frontendErrorCount = 0;
+
+type PendingAnalyticsAction =
+    | { kind: "event"; name: string; props: AnalyticsEventProps }
+    | { kind: "identify" };
+
+let pendingAnalyticsActions: PendingAnalyticsAction[] = [];
 
 interface EntryContext {
     fromParam: string | null;
@@ -67,11 +74,29 @@ interface WebVitalEntry extends PerformanceEntry {
     interactionId?: number;
 }
 
-function getAmplitude(): AmplitudeClient | null {
-    if (typeof window === "undefined") return null;
-    if (!window.amplitude || typeof window.amplitude.track !== "function") return null;
-    return window.amplitude;
+function resolveEnvValue(key: string): string | undefined {
+    const env = import.meta.env as Record<string, string | undefined>;
+    const value = env[key];
+    return value && value.trim() !== "" ? value.trim() : undefined;
 }
+
+function resolveSdkConfig(): AnalyticsSdkConfig {
+    const zoneRaw = resolveEnvValue("VITE_AMPLITUDE_SERVER_ZONE")?.toUpperCase();
+    const serverZone = zoneRaw === "US" || zoneRaw === "EU" ? zoneRaw : DEFAULT_SERVER_ZONE;
+    const replayRaw = Number(resolveEnvValue("VITE_AMPLITUDE_REPLAY_SAMPLE_RATE"));
+    const replaySampleRate =
+        Number.isFinite(replayRaw) && replayRaw >= 0 && replayRaw <= 1
+            ? replayRaw
+            : DEFAULT_REPLAY_SAMPLE_RATE;
+
+    return {
+        apiKey: resolveEnvValue("VITE_AMPLITUDE_API_KEY") ?? DEFAULT_API_KEY,
+        serverZone,
+        replaySampleRate,
+    };
+}
+
+const sdkConfig = resolveSdkConfig();
 
 function randomId(prefix: string): string {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -131,7 +156,6 @@ function getOrCreateSessionId(): string {
 }
 
 function withDefaultProps(eventProps: AnalyticsEventProps = {}): AnalyticsEventProps {
-    const replaySampleRate = window.__fretmemoAnalyticsConfig?.replaySampleRate;
     const browserLanguage =
         typeof navigator !== "undefined" && typeof navigator.language === "string"
             ? navigator.language
@@ -144,33 +168,47 @@ function withDefaultProps(eventProps: AnalyticsEventProps = {}): AnalyticsEventP
         page_path: window.location.pathname,
         page_url: window.location.href,
         browser_language: browserLanguage,
-        replay_sample_rate:
-            typeof replaySampleRate === "number" && Number.isFinite(replaySampleRate)
-                ? replaySampleRate
-                : null,
+        replay_sample_rate: sdkConfig.replaySampleRate,
         ...eventProps,
     };
 }
 
-function identifyV2User(): void {
-    const amplitude = getAmplitude();
-    if (!amplitude) return;
+function runIdentify(): void {
+    if (typeof window === "undefined") return;
 
-    const userId = getOrCreateUserId();
-    if (typeof amplitude.setUserId === "function") {
-        amplitude.setUserId(userId);
+    try {
+        const identifyObj = new amplitude.Identify();
+        identifyObj.set("app_version", APP_VERSION);
+        identifyObj.set("app_surface", "web");
+        amplitude.identify(identifyObj);
+    } catch {
+        // no-op
     }
+}
 
-    if (typeof amplitude.Identify === "function" && typeof amplitude.identify === "function") {
-        try {
-            const identifyObj = new amplitude.Identify();
-            identifyObj.set("app_version", APP_VERSION);
-            identifyObj.set("app_surface", "web");
-            amplitude.identify(identifyObj);
-        } catch {
-            // no-op
+function enqueueAnalyticsAction(action: PendingAnalyticsAction): void {
+    if (pendingAnalyticsActions.length >= MAX_PENDING_ANALYTICS_ACTIONS) return;
+    pendingAnalyticsActions.push(action);
+}
+
+function flushPendingAnalyticsActions(): void {
+    const queued = pendingAnalyticsActions;
+    pendingAnalyticsActions = [];
+    for (const action of queued) {
+        if (action.kind === "identify") {
+            runIdentify();
+        } else {
+            sendAmplitudeEvent(action.name, action.props);
         }
     }
+}
+
+function identifyV2User(): void {
+    if (amplitudeReady) {
+        runIdentify();
+        return;
+    }
+    enqueueAnalyticsAction({ kind: "identify" });
 }
 
 function getEntryContext(): EntryContext {
@@ -236,10 +274,15 @@ function trackMigrationFromV1(context: EntryContext): void {
 }
 
 function sendAmplitudeEvent(eventName: string, eventProps: AnalyticsEventProps = {}): void {
-    const amplitude = getAmplitude();
-    if (!amplitude) return;
+    const resolvedProps = withDefaultProps(eventProps);
+
+    if (!amplitudeReady) {
+        enqueueAnalyticsAction({ kind: "event", name: eventName, props: resolvedProps });
+        return;
+    }
+
     try {
-        amplitude.track(eventName, withDefaultProps(eventProps));
+        amplitude.track(eventName, resolvedProps);
     } catch {
         // no-op
     }
@@ -553,6 +596,37 @@ function installWebVitalsTracking(): void {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 }
 
+function initializeAmplitude(): Promise<void> {
+    return amplitude
+        .initAll(sdkConfig.apiKey, {
+            serverZone: sdkConfig.serverZone,
+            analytics: {
+                userId: getOrCreateUserId(),
+                fetchRemoteConfig: true,
+                autocapture: {
+                    attribution: true,
+                    fileDownloads: true,
+                    formInteractions: true,
+                    pageViews: true,
+                    sessions: true,
+                    elementInteractions: true,
+                    networkTracking: true,
+                    webVitals: true,
+                    frustrationInteractions: true,
+                },
+            },
+            sessionReplay: { sampleRate: sdkConfig.replaySampleRate },
+        })
+        .then(() => {
+            amplitudeReady = true;
+            flushPendingAnalyticsActions();
+        })
+        .catch((error: unknown) => {
+            pendingAnalyticsActions = [];
+            console.warn("[analytics] Amplitude initialization failed:", error);
+        });
+}
+
 export function initAnalyticsV2(): void {
     if (initialized) return;
     initialized = true;
@@ -577,6 +651,8 @@ export function initAnalyticsV2(): void {
     });
 
     trackMigrationFromV1(entryContext);
+
+    void initializeAmplitude();
 }
 
 export function trackEvent(eventName: string, eventProps: AnalyticsEventProps = {}): void {

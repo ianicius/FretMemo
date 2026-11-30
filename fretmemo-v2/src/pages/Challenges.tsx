@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { trackEvent } from "@/lib/analytics";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -173,6 +174,7 @@ export default function Challenges() {
     };
 
     const handleStartChallenge = () => {
+        trackEvent("fm_v2_challenge_started", { challenge_type: dailyChallenge.type });
         if (dailyChallenge.type === "speed") {
             openPracticeSetup({
                 source: "challenges-daily-speed",
@@ -217,6 +219,7 @@ export default function Challenges() {
     const handleStartHunt = (huntId: string) => {
         const hunt = ACHIEVEMENT_HUNTS.find((item) => item.id === huntId);
         if (!hunt) return;
+        trackEvent("fm_v2_challenge_started", { challenge_type: "hunt", challenge_id: huntId });
         const challenge = hunt.challenge
             ? {
                 type: hunt.challenge.type,

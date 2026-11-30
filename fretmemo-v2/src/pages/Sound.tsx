@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackEvent } from "@/lib/analytics";
 import { useFeedbackStore } from "@/stores/useFeedbackStore";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 import { toEnginePreset, useSoundStore } from "@/stores/useSoundStore";
@@ -140,6 +141,10 @@ export default function Sound() {
 
     const handleSelect = useCallback((preset: SoundPreset) => {
         initSoundEngine();
+        trackEvent("fm_v2_sound_preset_selected", {
+            preset_id: preset.kind === "custom" ? "custom" : preset.id,
+            preset_kind: preset.kind,
+        });
         setNameError(false);
         setNameTouched(false);
         setSyncedPresetId(preset.id);
@@ -192,11 +197,16 @@ export default function Sound() {
         setSyncedPresetId(saved.id);
         setEditor(editorFromPreset(saved, name));
         await selectSoundPreset(saved);
+        trackEvent("fm_v2_sound_rig_saved", {
+            is_new: !editor.sourceId,
+            block_count: editor.blocks.length,
+        });
         enqueueFeedback(t("sound.studio.saved", { name }), "success");
     };
 
     const handleAudition = async () => {
         initSoundEngine();
+        trackEvent("fm_v2_sound_audition_played");
         // A saved custom rig, or any edited chain, must be rebuilt before the
         // phrase. Reusing a pooled NAM node used to leave the live chain silent
         // until the rig was selected again.
@@ -213,6 +223,7 @@ export default function Sound() {
         const deleted = pendingDelete;
         if (!deleted) return;
         setPendingDelete(null);
+        trackEvent("fm_v2_sound_rig_deleted");
         await deleteCustomPreset(deleted.id);
         if (useSettingsStore.getState().full.audio.soundPreset === deleted.id) {
             const fallback = getPresetById(DEFAULT_PRESET_ID);

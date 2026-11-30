@@ -23,6 +23,7 @@ import { persist } from "zustand/middleware";
 import { calculateNextReview, type SpacedRepetitionEntry } from "@/lib/sm2";
 import { isModuleComplete, loopRunKey, type ImprovExercise } from "@/data/improv/curriculum";
 import { ALL_MODULES, getModule, isExtraProgressId } from "@/data/improv/tracks";
+import { trackEvent } from "@/lib/analytics";
 
 export interface ImprovModuleProgress {
     /** Per-exercise counters (see the engine semantics in the header). */
@@ -139,23 +140,27 @@ export const useImprovStore = create<ImprovStoreState>()(
                 set((state) => ({ loopSeconds: state.loopSeconds + Math.round(seconds) }));
             },
             recordQuizResult: (moduleId, exerciseId, correct) => {
+                const exercise = getModule(moduleId)?.exercises.find((item) => item.id === exerciseId);
+                if (!exercise) return;
+                const params = exercise.params as { requiredCorrect: number };
+                if (Math.max(0, Math.round(correct)) < params.requiredCorrect) return;
+                trackEvent("fm_v2_improv_quiz_passed", {
+                    module_id: moduleId,
+                    exercise_id: exerciseId,
+                    correct: Math.max(0, Math.round(correct)),
+                });
                 set((state) => ({
-                    moduleState: updateModule(state.moduleState, moduleId, (progress) => {
-                        const exercise = getModule(moduleId)?.exercises.find((item) => item.id === exerciseId);
-                        if (!exercise) return progress;
-                        const params = exercise.params as { requiredCorrect: number };
-                        if (Math.max(0, Math.round(correct)) < params.requiredCorrect) return progress;
-                        return {
-                            ...progress,
-                            exerciseRuns: {
-                                ...progress.exerciseRuns,
-                                [exerciseId]: (progress.exerciseRuns[exerciseId] ?? 0) + 1,
-                            },
-                        };
-                    }),
+                    moduleState: updateModule(state.moduleState, moduleId, (progress) => ({
+                        ...progress,
+                        exerciseRuns: {
+                            ...progress.exerciseRuns,
+                            [exerciseId]: (progress.exerciseRuns[exerciseId] ?? 0) + 1,
+                        },
+                    })),
                 }));
             },
             recordDrillRun: (moduleId, exerciseId) => {
+                trackEvent("fm_v2_improv_drill_run", { module_id: moduleId, exercise_id: exerciseId });
                 set((state) => ({
                     moduleState: updateModule(state.moduleState, moduleId, (progress) => ({
                         ...progress,
@@ -168,6 +173,7 @@ export const useImprovStore = create<ImprovStoreState>()(
             },
             recordLoopPass: (moduleId, exerciseId, variantId, verified = false) => {
                 const runKey = loopRunKey(exerciseId, variantId);
+                trackEvent("fm_v2_improv_loop_passed", { module_id: moduleId, verified });
                 set((state) => ({
                     moduleState: updateModule(state.moduleState, moduleId, (progress) => {
                         const verifiedRuns = progress.verifiedRuns ?? {};
@@ -185,6 +191,7 @@ export const useImprovStore = create<ImprovStoreState>()(
                 }));
             },
             recordPracticePass: (moduleId, exerciseId) => {
+                trackEvent("fm_v2_improv_practice_passed", { module_id: moduleId, exercise_id: exerciseId });
                 set((state) => ({
                     moduleState: updateModule(state.moduleState, moduleId, (progress) => ({
                         ...progress,
@@ -196,6 +203,7 @@ export const useImprovStore = create<ImprovStoreState>()(
                 }));
             },
             updateReviewSR: (generatorId, quality) => {
+                trackEvent("fm_v2_improv_review_recorded", { generator_id: generatorId, quality });
                 set((state) => {
                     const previous = state.reviewSRS[generatorId] ?? null;
                     // SM-2 quality scale: 5 = correct, 2 = failed after seeing
@@ -219,6 +227,7 @@ export const useImprovStore = create<ImprovStoreState>()(
                 set({ moduleState: createInitialModuleState() });
             },
             setUnlockAll: (value) => {
+                trackEvent("fm_v2_improv_unlock_all_toggled", { enabled: Boolean(value) });
                 set({ unlockAll: Boolean(value) });
             },
         }),

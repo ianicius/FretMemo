@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { trackEvent } from "@/lib/analytics";
 import ProgressPage from "@/pages/Progress";
 import SettingsPage from "@/pages/Settings";
 
@@ -14,6 +15,7 @@ export default function Me() {
     const section: MeSection = sectionParam === "settings" ? "settings" : "progress";
 
     const setSection = (next: MeSection) => {
+        trackEvent("fm_v2_me_tab_changed", { tab: next });
         const nextParams = new URLSearchParams(searchParams);
         nextParams.set("section", next);
         setSearchParams(nextParams, { replace: true });

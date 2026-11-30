@@ -287,7 +287,10 @@ export default function Library() {
         event.target.value = "";
         if (!file) return;
         setIsImportingScore(true);
-        await addScore(file);
+        const imported = await addScore(file);
+        if (imported) {
+            trackEvent("fm_v2_score_imported", { format: imported.format });
+        }
         setIsImportingScore(false);
     };
 
@@ -363,6 +366,9 @@ export default function Library() {
     }, []);
 
     const handleSectionOpenChange = (section: TrainSectionKey, nextOpen: boolean) => {
+        if (nextOpen) {
+            trackEvent("fm_v2_library_section_opened", { section });
+        }
         setSectionsOpen((previousState) => {
             if (previousState[section] === nextOpen) {
                 return previousState;
@@ -691,7 +697,10 @@ export default function Library() {
                                     <button
                                         type="button"
                                         className="absolute right-2 top-2 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-destructive/40 bg-destructive/10 text-destructive shadow-sm transition hover:bg-destructive/20"
-                                        onClick={() => void removeScore(score.id)}
+                                        onClick={() => {
+                                            trackEvent("fm_v2_score_removed", { format: score.format });
+                                            void removeScore(score.id);
+                                        }}
                                         aria-label={t("library.scoresDeleteAria", { title: score.title })}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />

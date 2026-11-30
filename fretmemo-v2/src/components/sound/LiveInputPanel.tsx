@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Headphones, Loader2, Mic, MicOff, TriangleAlert, VolumeX } from "lucide-react";
 import { liveInput } from "@/audio/liveInput";
+import { trackEvent } from "@/lib/analytics";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionCollapse } from "@/components/ui/section-collapse";
@@ -51,6 +52,8 @@ export function LiveInputPanel({ embedded = false }: { embedded?: boolean }) {
     }, [state.status]);
 
     const handleToggle = useCallback(() => {
+        const willEnable = state.status !== "on" && state.status !== "starting";
+        trackEvent("fm_v2_sound_live_input_toggled", { enabled: willEnable });
         if (state.status === "on" || state.status === "starting") {
             liveInput.stop();
         } else {

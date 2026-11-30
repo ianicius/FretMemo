@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { trackEvent } from "@/lib/analytics";
 
 export type PinnedExerciseId =
     | "fretboardToNote"
@@ -42,7 +43,8 @@ export const usePinnedExercisesStore = create<PinnedExercisesState>()(
             pinnedIds: DEFAULT_PINNED,
             maxPins: DEFAULT_MAX_PINS,
             isPinned: (id) => get().pinnedIds.includes(id),
-            togglePinned: (id) =>
+            togglePinned: (id) => {
+                trackEvent("fm_v2_pinned_toggled", { item_id: id, pinned: !get().pinnedIds.includes(id) });
                 set((state) => {
                     if (state.pinnedIds.includes(id)) {
                         return {
@@ -52,7 +54,8 @@ export const usePinnedExercisesStore = create<PinnedExercisesState>()(
 
                     const next = normalizePinnedList([...state.pinnedIds, id], state.maxPins);
                     return { pinnedIds: next };
-                }),
+                });
+            },
             pin: (id) =>
                 set((state) => ({
                     pinnedIds: normalizePinnedList([...state.pinnedIds, id], state.maxPins),

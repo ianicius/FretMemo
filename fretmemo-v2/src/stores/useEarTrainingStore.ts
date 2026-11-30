@@ -115,8 +115,10 @@ export const useEarTrainingStore = create<EarTrainingState>((set, get) => ({
     }),
 
     submitAnswer: (answer) => {
-        const { currentAnswer, score, streak, totalCorrect, totalIncorrect } = get();
+        const { currentAnswer, score, streak, totalCorrect, totalIncorrect, mode } = get();
         const isCorrect = answer === currentAnswer;
+
+        trackEvent("fm_v2_ear_answer_submitted", { mode, correct: isCorrect });
 
         set({
             lastResult: isCorrect ? "correct" : "incorrect",

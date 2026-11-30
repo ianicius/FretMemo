@@ -41,7 +41,7 @@ import { IMPROV_SESSION_MODE, useQuestStore } from "@/stores/useQuestStore";
 import { isDueForReview } from "@/lib/sm2";
 import { cn } from "@/lib/utils";
 import { preloadGuitarSamples } from "@/lib/audio";
-import { trackFeatureOpened } from "@/lib/analytics";
+import { trackEvent, trackFeatureOpened } from "@/lib/analytics";
 import { ArrowLeft as ArrowLeftIcon } from "lucide-react";
 
 export default function ImprovTraining() {
@@ -140,10 +140,14 @@ function RoadmapView({ track }: { track: Track }) {
         const firstFailed = failedOrdersRef.current.size > 0 ? Math.min(...failedOrdersRef.current) : modules.length;
         // Modules up to AND including the first failed one unlock — the
         // failed module is the one to study next.
+        trackEvent("fm_v2_improv_entrance_test_completed", {
+            track: track.id,
+            modules_unlocked: firstFailed,
+        });
         setEntranceUnlockCount(firstFailed);
         failedOrdersRef.current = new Set();
         setEntranceOpen(false);
-    }, [modules, setEntranceUnlockCount, setEntranceOpen]);
+    }, [modules, setEntranceUnlockCount, setEntranceOpen, track]);
 
     return (
         <div className="space-y-5 pb-8">
@@ -365,6 +369,10 @@ function SessionView() {
     const step = steps[index];
     const last = index === steps.length - 1;
 
+    useEffect(() => {
+        trackEvent("fm_v2_improv_session_of_day_started", { track: track.id });
+    }, [track]);
+
     return (
         <div className="space-y-4 pb-8">
             <div className="flex items-center gap-3">
@@ -395,6 +403,7 @@ function SessionView() {
                 className="w-full"
                 onClick={() => {
                     if (last) {
+                        trackEvent("fm_v2_improv_session_finished", { track: track.id, steps_done: index + 1 });
                         useQuestStore.getState().updateProgress("play_mode", 1, { mode: IMPROV_SESSION_MODE });
                         navigate("/");
                         return;

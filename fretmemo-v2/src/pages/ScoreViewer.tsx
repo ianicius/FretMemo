@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { PlaybackControls } from "@/components/score/PlaybackControls";
 import { cn } from "@/lib/utils";
-import { trackFeatureOpened } from "@/lib/analytics";
+import { trackEvent, trackFeatureOpened } from "@/lib/analytics";
 import { formatScoreMetaLine } from "@/lib/scoreDisplay";
 import { getScoreBytes, listScoreMeta, updateScoreBytes } from "@/lib/scoreStore";
 import { buildChordTimeline, type ChordTimelineEntry, type PrompterTrack } from "@/lib/chords";
@@ -562,7 +562,12 @@ export default function ScoreViewer() {
             applyGuitarLoop();
             multiPlaybackRef.current.play();
             setPlaying(true);
+            trackEvent("fm_v2_score_guitar_render_finished", {
+                ok: true,
+                track_count: tracks.length,
+            });
         } catch {
+            trackEvent("fm_v2_score_guitar_render_finished", { ok: false });
             // Render failed (bad options, wedged worker, soundfont missing) —
             // surface it instead of silently reverting the toggle.
             disposePlayback();
@@ -576,6 +581,7 @@ export default function ScoreViewer() {
 
     const handleGuitarModeToggle = () => {
         const next = !guitarMode;
+        trackEvent("fm_v2_score_guitar_mode_toggled", { enabled: next });
         if (next) {
             apiRef.current?.pause(); // keep alphaTab's synth silent under our transport
             if (multiPlaybackRef.current) {
@@ -604,6 +610,8 @@ export default function ScoreViewer() {
                 void startGuitarRender();
                 return;
             }
+            const willPlay = !playback.playing;
+            trackEvent("fm_v2_score_playback_toggled", { playing: willPlay, guitar_mode: true });
             if (playback.playing) {
                 playback.pause();
                 setPlaying(false);
@@ -614,6 +622,8 @@ export default function ScoreViewer() {
             }
             return;
         }
+        const willPlaySoundfont = api.playerState !== playerStateRef.current;
+        trackEvent("fm_v2_score_playback_toggled", { playing: willPlaySoundfont, guitar_mode: false });
         if (api.playerState === playerStateRef.current) {
             api.pause();
             flushSongProgress();
@@ -679,6 +689,7 @@ export default function ScoreViewer() {
 
     const handleSpeedChange = (next: number) => {
         setSpeed(next);
+        trackEvent("fm_v2_score_speed_changed", { speed: next });
         if (apiRef.current) apiRef.current.playbackSpeed = next;
         flushSongProgress(next);
     };
@@ -867,7 +878,9 @@ export default function ScoreViewer() {
             link.click();
             link.remove();
             URL.revokeObjectURL(url);
+            trackEvent("fm_v2_score_editor_downloaded", { ok: true });
         } catch {
+            trackEvent("fm_v2_score_editor_downloaded", { ok: false });
             setEditorSaveError(true);
         }
     };
@@ -899,7 +912,9 @@ export default function ScoreViewer() {
             link.click();
             link.remove();
             URL.revokeObjectURL(url);
+            trackEvent("fm_v2_score_audio_exported", { ok: true, duration_s: Math.round(buffer.duration) });
         } catch {
+            trackEvent("fm_v2_score_audio_exported", { ok: false });
             setExportAudioError(true);
         } finally {
             setExportingAudio(false);
@@ -935,6 +950,7 @@ export default function ScoreViewer() {
     const handleLoopToggle = (next: boolean) => {
         loopEnabledRef.current = next;
         setLoopEnabled(next);
+        trackEvent("fm_v2_score_loop_toggled", { enabled: next });
         if (next && loopEndBarRef.current < loopStartBarRef.current) {
             // First enable: default a 4-bar window (or up to the last bar).
             const last = Math.max(0, (scoreRef.current?.masterBars.length ?? 1) - 1);
@@ -970,6 +986,7 @@ export default function ScoreViewer() {
     const handleMicScoringToggle = (next: boolean) => {
         micScoringRef.current = next;
         setMicScoring(next);
+        trackEvent("fm_v2_score_mic_scoring_toggled", { enabled: next });
         // A fresh scoring session — re-score the beat under the cursor.
         scoredBeatIndexRef.current = -1;
     };
@@ -988,6 +1005,7 @@ export default function ScoreViewer() {
         setLoopEnabled(true);
         setLoopStartBar(weak.start);
         setLoopEndBar(weak.end);
+        trackEvent("fm_v2_score_loop_weak_bars", { window_bars: weak.end - weak.start + 1 });
         applySoundfontLoop();
         applyGuitarLoop();
         flushSongProgress();
@@ -1077,6 +1095,7 @@ export default function ScoreViewer() {
     const handleResumeClick = () => {
         const target = resumeAtMs;
         if (target == null) return;
+        trackEvent("fm_v2_score_resume_clicked");
         setResumeAtMs(null);
         const api = apiRef.current;
         const score = scoreRef.current;
@@ -1162,11 +1181,13 @@ export default function ScoreViewer() {
             } catch {
                 // Hashing is best-effort; the save itself already succeeded.
             }
+            trackEvent("fm_v2_score_editor_saved", { ok: true });
             setEditorDirty(false);
             // The guitar-mode mix reflects the pre-edit score — drop it.
             disposePlayback();
             setGuitarMode(false);
         } catch {
+            trackEvent("fm_v2_score_editor_saved", { ok: false });
             setEditorSaveError(true);
         } finally {
             setEditorSaving(false);

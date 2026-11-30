@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Position } from '@/types/fretboard';
 import { getNoteAt, STANDARD_TUNING } from '@/lib/constants';
+import { trackEvent } from '@/lib/analytics';
 import { useSettingsStore } from './useSettingsStore';
 import { normalizeTuning } from '@/lib/tuning';
 import { calculateNextReview, gradeAnswer, isDueForReview, type SpacedRepetitionEntry, type SM2Result } from '@/lib/sm2';
@@ -557,6 +558,7 @@ export const useProgressStore = create<ProgressState>()(
                 }
 
                 if (newStreak > 0 && newStreak % 7 === 0 && newStreak !== streakDays) {
+                    trackEvent('fm_v2_streak_milestone', { days: newStreak });
                     newFreezes += 1;
                 }
 
@@ -573,6 +575,10 @@ export const useProgressStore = create<ProgressState>()(
             },
 
             unlockAchievement: (id: string) => {
+                const alreadyUnlocked = get().achievements.some(a => a.id === id && a.unlockedAt);
+                if (!alreadyUnlocked) {
+                    trackEvent('fm_v2_achievement_unlocked', { achievement_id: id });
+                }
                 set((state) => ({
                     achievements: state.achievements.map(a =>
                         a.id === id && !a.unlockedAt

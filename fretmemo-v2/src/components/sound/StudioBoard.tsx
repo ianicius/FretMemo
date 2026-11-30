@@ -19,6 +19,7 @@ import { Knob } from "@/components/sound/Knob";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useFeedbackStore } from "@/stores/useFeedbackStore";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const AMP_GROUPS: { labelKey: string; ids: string[] }[] = [
@@ -520,9 +521,11 @@ function BlockControls({
                 const meta = await saveUserModel(file.name.replace(/\.nam$/i, ""), bytes);
                 onUserAmpsChange([meta, ...userAmps.filter((amp) => amp.id !== meta.id)]);
                 onChange({ ...block.params, model: meta.id });
+                trackEvent("fm_v2_sound_user_model_uploaded", { ok: true });
                 enqueueFeedback(t("sound.designer.import.success", { name: meta.name }), "success");
             } catch (error) {
                 const code = error instanceof UserModelError ? error.code : "storage-error";
+                trackEvent("fm_v2_sound_user_model_uploaded", { ok: false, error_code: code });
                 setImportErrorKey(`sound.designer.import.errors.${code}`);
             } finally {
                 setImporting(false);

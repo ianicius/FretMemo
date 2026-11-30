@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { trackEvent } from "@/lib/analytics";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useProgressStore } from "@/stores/useProgressStore";
@@ -335,6 +336,7 @@ export default function Home() {
     };
 
     const startNextStep = () => {
+        trackEvent("fm_v2_home_next_step_clicked", { step_type: weakSummary ? "weak_spot" : "default" });
         if (weakSummary) {
             setMode("fretboardToNote");
             applyWeakAreaPracticePreset(weakSummary.stringIndex, weakSummary.fret);
