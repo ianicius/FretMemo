@@ -8,7 +8,8 @@ const PATTERNS = Object.values(PICK_PATTERNS);
 
 describe("resolvePattern", () => {
     it("maps bass roles onto the chord's alternating bass strings", () => {
-        // Am x02210 with bass 5-4-6-4: pima-up opens on string 5, then 3-2-1.
+        // Am x02210 with bass 5-4-5-4 (the plan's 5-4-6-4 names string 6, which
+        // the shape mutes): pima-up opens on string 5, then 3-2-1.
         expect(resolvePattern(PICK_PATTERNS["pima-up"], PICK_CHORDS.Am).map((event) => event.string)).toEqual([5, 3, 2, 1]);
         expect(resolvePattern(PICK_PATTERNS["pima-up"], PICK_CHORDS.Am)[0]).toEqual({ step: 0, string: 5, fret: 0, midi: 45, finger: "p" });
         expect(resolvePattern(PICK_PATTERNS["alt-bass-quarters"], PICK_CHORDS.C).map((event) => event.string)).toEqual([5, 4, 5, 4]);
@@ -77,8 +78,8 @@ describe("patternSound", () => {
     it("turns a null step into a silent SoundStep, keeping its slot", () => {
         const steps = patternSound(PICK_PATTERNS["block-chord"], PICK_CHORDS.Em, 0.5);
         expect(steps.slice(1)).toEqual([{ midis: [], seconds: 0.5 }, { midis: [], seconds: 0.5 }, { midis: [], seconds: 0.5 }]);
-        // Every bass entry is fretted, so the thumb sounds on all four beats:
-        // B3 on D lands on string 4, open D3.
+        // Every bass entry is a string the shape plays (fretted or open), so
+        // the thumb sounds on all four beats: B3 on D lands on string 4, open D3.
         expect(patternSound(PICK_PATTERNS["alt-bass-quarters"], PICK_CHORDS.D, 0.25)[2]).toEqual({ midis: [50], seconds: 0.25 });
     });
 });
