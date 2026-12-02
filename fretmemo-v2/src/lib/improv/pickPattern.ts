@@ -7,7 +7,7 @@
  */
 
 import type { PickChord } from "@/data/improv/pickChords";
-import type { PickFinger, PickPattern, PickString } from "@/data/improv/pickPatterns";
+import type { PickFinger, PickPattern, PickPiece, PickString } from "@/data/improv/pickPatterns";
 import type { SoundStep } from "./questionSound";
 
 /** One resolved pluck: where it sits in the bar and what it plays. */
@@ -71,4 +71,21 @@ export function patternSound(pattern: PickPattern, chord: PickChord, secondsPerS
         midis: events.filter((event) => event.step === step).map((event) => event.midi).sort((a, b) => a - b),
         seconds: secondsPerStep,
     }));
+}
+
+/**
+ * A piece as SoundSteps for playSoundSteps. One slot per written step, a
+ * pinch shares that slot, and a ring (null) stays silent while the strings
+ * continue. Midis are sorted from the lowest pitch. `secondsPerStep` is the
+ * same bar-spread the pattern drill already uses; callers keep strumDelaySec at 0.
+ */
+export function pieceSound(piece: PickPiece, secondsPerStep: number): SoundStep[] {
+    const steps: SoundStep[] = [];
+    for (const bar of piece.bars) {
+        for (const plucks of bar) {
+            const midis = (plucks ?? []).map(([, string, fret]) => openStringMidi(string) + fret).sort((a, b) => a - b);
+            steps.push({ midis, seconds: secondsPerStep });
+        }
+    }
+    return steps;
 }

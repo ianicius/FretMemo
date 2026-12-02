@@ -87,6 +87,7 @@ export const TRACKS: Track[] = [
             { labelKey: "improv.tracks.fingerstyle.stages.hand", from: 1, to: 3 },
             { labelKey: "improv.tracks.fingerstyle.stages.patterns", from: 4, to: 7 },
             { labelKey: "improv.tracks.fingerstyle.stages.travis", from: 8, to: 11 },
+            { labelKey: "improv.tracks.fingerstyle.stages.pieces", from: 12, to: 14 },
         ],
     },
 ];

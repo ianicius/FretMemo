@@ -18,8 +18,10 @@
  * in any bar, after input-latency compensation. A mic pass calls
  * recordLoopPass once (exerciseRuns and verifiedRuns) and consumes the
  * earned-run flag so the button cannot record that loop again. A failed
- * mic check does not auto-record. Pieces (pieceId) arrive in phase 6 of
- * the plan and render the empty state until then.
+ * mic check does not auto-record. A pieceId plays the same controls over
+ * PICK_PIECES: the fretboard shows only the notes of the current step,
+ * and Listen goes through pieceSound. A step with at least one pluck the
+ * current mode plays is one expected mic hit.
  */
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -38,10 +40,11 @@ import { playChord, playTone } from "@/lib/audio";
 import { getSoundEngineContext } from "@/audio/engine";
 import { rms } from "@/audio/gate";
 import { RmsOnsetDetector } from "@/lib/micLatency";
-import { patternSound, resolvePattern, type PickEvent } from "@/lib/improv/pickPattern";
+import { openStringMidi, patternSound, pieceSound, resolvePattern, type PickEvent } from "@/lib/improv/pickPattern";
 import { playSoundSteps } from "@/lib/improv/playSound";
 import { pickChord, type PickChord } from "@/data/improv/pickChords";
-import { PICK_PATTERNS, type PickPattern } from "@/data/improv/pickPatterns";
+import { PICK_PATTERNS, type PickPattern, type PickPiece } from "@/data/improv/pickPatterns";
+import { PICK_PIECES } from "@/data/improv/pickPieces";
 import { IMPROV_FRETBOARD_ROWS, localizeToken } from "@/lib/improv/display";
 import {
     isExercisePassed,
@@ -76,7 +79,8 @@ interface BarStep {
 
 interface Bar {
     chord: string;
-    shape: PickChord;
+    /** Null on a piece: the fretboard shows the current step, not a chord shape. */
+    shape: PickChord | null;
     steps: BarStep[];
 }
 
@@ -100,6 +104,21 @@ function buildBarSteps(pattern: PickPattern, chord: PickChord): BarStep[] {
         }
         return { ring: plucks === null, events: perString, muted: [...new Set(muted)] };
     });
+}
+
+/** Piece bars: frets are already on the events. A null step rings; a pinch is one column. */
+function buildPieceBars(piece: PickPiece): Bar[] {
+    return piece.bars.map((bar) => ({
+        chord: "",
+        shape: null,
+        steps: bar.map((plucks) => {
+            const events: Record<number, PickEvent> = {};
+            for (const [finger, string, fret] of plucks ?? []) {
+                events[string] = { step: 0, string, fret, midi: openStringMidi(string) + fret, finger };
+            }
+            return { ring: plucks === null, events, muted: [] };
+        }),
+    }));
 }
 
 /** Share of the step length during which a second onset cannot fire. */
@@ -134,9 +153,10 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
     const quickTuning = useSettingsStore((state) => state.quick.tuning);
     const tuning = useMemo(() => normalizeTuning(quickTuning), [quickTuning]);
 
-    // Unknown pattern ids and pieces (pieceId without a pattern) both land in the empty state.
-    const pattern = params.patternId ? PICK_PATTERNS[params.patternId] : undefined;
-    const bars: Bar[] = [];
+    // An unknown pattern id or piece id lands in the empty state. A piece wins when both are set.
+    const piece = params.pieceId ? PICK_PIECES[params.pieceId] : undefined;
+    const pattern = piece ? undefined : params.patternId ? PICK_PATTERNS[params.patternId] : undefined;
+    const bars: Bar[] = piece ? buildPieceBars(piece) : [];
     if (pattern) {
         for (const chord of params.chords ?? []) {
             const shape = pickChord(chord);
@@ -148,9 +168,9 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
         }
     }
 
-    const stepsPerBar = pattern?.steps.length ?? 0;
+    const stepsPerBar = piece?.stepsPerBar ?? pattern?.steps.length ?? 0;
     const totalSteps = bars.length * stepsPerBar;
-    const meterBeats = pattern?.meter[0] ?? 4;
+    const meterBeats = piece?.meter[0] ?? pattern?.meter[0] ?? 4;
     /** One step of the pattern at the given tempo: the bar's meter spread over its steps. */
     const stepSeconds = (bpm: number) => (60 / bpm) * meterBeats / Math.max(1, stepsPerBar);
 
@@ -324,9 +344,15 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
     const listen = () => {
         stop();
         listenCancelRef.current?.();
-        if (!pattern || bars.length === 0) return;
+        if (bars.length === 0) return;
         const secondsPerStep = stepSeconds(bpmRef.current);
-        const steps = bars.flatMap((bar) => patternSound(pattern, bar.shape, secondsPerStep));
+        // Listen plays the whole pattern or piece. Thumb-first filters the metronome loop only.
+        const steps = piece
+            ? pieceSound(piece, secondsPerStep)
+            : pattern
+                ? bars.flatMap((bar) => (bar.shape ? patternSound(pattern, bar.shape, secondsPerStep) : []))
+                : [];
+        if (steps.length === 0) return;
         listenCancelRef.current = playSoundSteps(steps);
     };
 
@@ -484,13 +510,27 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
         ? bars[Math.floor(currentStep / stepsPerBar)]
         : bars[0];
 
-    // The bar's chord shape as context (faded, like VoicingDrill's notes that stay behind);
-    // the step that sounds on top — active, with the thumb's bass note emphasized.
+    // A pattern keeps the chord shape faded behind the sounding step. A piece has no
+    // shape: only the notes of the current step (step 0 while stopped, so the board is not blank).
     const boardNotes = ((): NoteStatus[] => {
         if (!activeBar) return [];
         const stepEvents = currentStep !== null && stepsPerBar > 0
             ? activeBar.steps[currentStep % stepsPerBar]?.events ?? {}
-            : {};
+            : activeBar.shape
+                ? {}
+                : activeBar.steps[0]?.events ?? {};
+        if (!activeBar.shape) {
+            return Object.values(stepEvents)
+                .filter((event) => !thumbOnly || event.finger === "p")
+                .map((event): NoteStatus => {
+                    const stringIndex = event.string - 1;
+                    return {
+                        position: { stringIndex, fret: event.fret, note: getNoteAt(tuning[stringIndex] ?? "E", event.fret) },
+                        status: "active",
+                        emphasis: event.finger === "p" ? "strong" : "normal",
+                    };
+                });
+        }
         return activeBar.shape.frets.flatMap((fret, index): NoteStatus[] => {
             if (fret < 0) return [];
             const stringIndex = 5 - index; // frets run string 6 → 1; stringIndex 0 = high E
@@ -570,7 +610,7 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
                         {bars.map((bar, barIndex) => (
                             <div key={`${bar.chord}-${barIndex}`} className="rounded-lg border border-border bg-card/60 p-3">
                                 <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                                    {t("improv.pick.bar", { bar: barIndex + 1 })} · {localizeToken(bar.chord)}
+                                    {t("improv.pick.bar", { bar: barIndex + 1 })}{bar.chord ? ` · ${localizeToken(bar.chord)}` : ""}
                                 </p>
                                 <div
                                     className="grid items-stretch gap-y-0.5"

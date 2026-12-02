@@ -19,8 +19,8 @@ UI po polsku z terminami angielskimi; dokumentacja modułów w `docs/`.
   Moduł ma własną zakładkę „Improv" w nawigacji głównej (dolna belka + sidebar desktop).
   Mapa modułów zostaje tylko tam. Pętla standardów (te same progresje i ten sam postęp)
   jest też na końcu biblioteki Train (`/train`), za Rhythm Dojo, żeby ćwiczyć ją osobno.
-  Trasa Fingerstyle (`/improv/fingerstyle`) — 11 modułów podstaw prawej ręki (p-i-m-a, kciuk),
-  wzorów arpeggio i Travisa z basem naprzemiennym (etapy I–III; moduły z utworami dojdą w fazie 6).
+  Trasa Fingerstyle (`/improv/fingerstyle`) — 14 modułów: podstawy prawej ręki (p-i-m-a, kciuk),
+  wzory arpeggio, Travis z basem naprzemiennym i utwory etapu IV (melodia z basem, etiudy, melodia Travisa).
   Architektura: `docs/improv-training.md`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

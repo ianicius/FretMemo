@@ -5,9 +5,10 @@ import { FINGERSTYLE_CURRICULUM } from "../fingerstyle";
 import { isNonGating, type ChoiceQuizParams, type PatternDrillParams } from "../curriculum";
 import { PICK_CHORDS } from "../pickChords";
 import { PICK_PATTERNS } from "../pickPatterns";
+import { PICK_PIECES } from "../pickPieces";
 import { ALL_MODULES, getTrack } from "../tracks";
 
-/** Order of the fingerstyle track (gauntlet/fingerstyle-training/sources/fingerstyle-plan.md, section 3). Modules 12–14 join with the PickPiece data in phase 6. */
+/** Order of the fingerstyle track, read from gauntlet/fingerstyle-training/sources/fingerstyle-plan.md section 3 (modules 1–14). */
 const EXPECTED_ORDER = [
     "fs-hand",
     "fs-thumb",
@@ -20,6 +21,9 @@ const EXPECTED_ORDER = [
     "fs-travis-pinch",
     "fs-travis-sync",
     "fs-travis-changes",
+    "fs-melody-bass",
+    "fs-studies",
+    "fs-travis-tune",
 ];
 
 /** Valid quiz directions of the round-3 generators (lib/improv/pickQuestions.ts). */
@@ -51,6 +55,9 @@ const EXPECTED_NON_GATING: Record<string, string[]> = {
     "fs-travis-pinch": [],
     "fs-travis-sync": ["fs-travis-sync.e3"],
     "fs-travis-changes": ["fs-travis-changes.e3"],
+    "fs-melody-bass": ["fs-melody-bass.e3"],
+    "fs-studies": ["fs-studies.e3"],
+    "fs-travis-tune": ["fs-travis-tune.e2"],
 };
 
 /** Gating exercises per module (plan section 3, BRAMKUJĄCE column). */
@@ -66,11 +73,14 @@ const EXPECTED_GATING_COUNT: Record<string, number> = {
     "fs-travis-pinch": 2,
     "fs-travis-sync": 2,
     "fs-travis-changes": 2,
+    "fs-melody-bass": 2,
+    "fs-studies": 2,
+    "fs-travis-tune": 1,
 };
 
 /**
- * The BRAMKUJĄCE and DODATKOWE cells of the plan's three tables (section 3,
- * stages I–III), read from the plan itself — not from fingerstyle.ts. A
+ * The BRAMKUJĄCE and DODATKOWE cells of the plan's tables (section 3,
+ * stages I–IV), read from the plan itself — not from fingerstyle.ts. A
  * module's exercises stand in cell order: the gating cell first, then the
  * DODATKOWE cell. Reading rules: the tempo in parentheses is the pass
  * threshold (targetBpm); chords joined by a dash or a comma run one per bar,
@@ -79,16 +89,21 @@ const EXPECTED_GATING_COUNT: Record<string, number> = {
  * and a direction belongs to one generator (plan 5.3); "L" is a link, not an
  * exercise, and "—" is nothing. Where a cell names no chord, tempo or
  * pattern, the entry takes the one stated earlier in the row and the comment
- * above says so.
+ * above says so. Stage IV pieces come from the repertoire table in the same
+ * section: gating titles first, then the DODATKOWE title. "Tempo własne"
+ * is targetBpm 40 (the engine floor) with the shared requiredRuns of 3.
  */
 type PlanExercise =
     | { patternId: string; chords: string[]; targetBpm: number; extra?: true }
-    | { quiz: [generatorId: "pickBasics" | "pickPattern", direction: string]; gating: boolean };
+    | { quiz: [generatorId: "pickBasics" | "pickPattern", direction: string]; gating: boolean }
+    | { pieceId: string; targetBpm: number; extra?: true };
 
 interface PlanModule {
     exercises: PlanExercise[];
     /** The "L" entry of the DODATKOWE cell, when the cell has one. */
     link?: string;
+    /** Several "L" targets, when the cell names more than one existing route. */
+    links?: string[];
 }
 
 const PLAN_MODULES: Record<string, PlanModule> = {
@@ -181,6 +196,37 @@ const PLAN_MODULES: Record<string, PlanModule> = {
             { patternId: "travis-outside-in-pinch", chords: ["C", "G", "Am", "F"], targetBpm: 70, extra: true },
         ],
     },
+
+    /* ─────────── Stage IV: melody and pieces (plan section 3, repertoire table) ─────────── */
+    "fs-melody-bass": {
+        // Gating: U two traditional melodies over a bass on beat 1 (60) — Ode to Joy (4/4), Amazing Grace (3/4).
+        // Extra: Scarborough Fair (3/4). L: triads modules about a melody on top — triad-melody and triad-pairs.
+        exercises: [
+            { pieceId: "ode-to-joy", targetBpm: 60 },
+            { pieceId: "amazing-grace", targetBpm: 60 },
+            { pieceId: "scarborough-fair", targetBpm: 60, extra: true },
+        ],
+        links: ["/improv/triad-melody", "/improv/triad-pairs"],
+    },
+    "fs-studies": {
+        // Gating: two of the three etudes — Carulli Andantino in G, Tárrega etude in e minor.
+        // Own tempo, pass = 3 full runs: targetBpm 40, so any tempo at or above 40 is a full pass.
+        // Extra: the third etude, Aguado in a minor.
+        exercises: [
+            { pieceId: "carulli-andantino-g", targetBpm: 40 },
+            { pieceId: "tarrega-estudio-em", targetBpm: 40 },
+            { pieceId: "aguado-estudio-am", targetBpm: 40, extra: true },
+        ],
+    },
+    "fs-travis-tune": {
+        // Gating: U one traditional piece in a Travis setting (60) — Oh! Susanna (Foster, 1848).
+        // Extra: U a second piece — Wildwood Flower (1860).
+        // The plan's "link do przeglądarki tabulatur" is omitted: no tab-browser route exists (/scores is the score viewer).
+        exercises: [
+            { pieceId: "oh-susanna", targetBpm: 60 },
+            { pieceId: "wildwood-flower", targetBpm: 60, extra: true },
+        ],
+    },
 };
 
 const exercises = FINGERSTYLE_CURRICULUM.flatMap((module) => module.exercises);
@@ -191,7 +237,7 @@ const modulesMap = (locale: { improv: { modules: Record<string, { name: string; 
 const exMap = (locale: { improv: { ex: Record<string, { name: string; desc: string }> } }) => locale.improv.ex;
 
 describe("fingerstyle curriculum", () => {
-    it("has 11 modules in the planned order, each with a gating exercise, in its own track", () => {
+    it("has 14 modules in the planned order, each with a gating exercise, in its own track", () => {
         expect(FINGERSTYLE_CURRICULUM.map((module) => module.id)).toEqual(EXPECTED_ORDER);
         expect(getTrack("fingerstyle")?.modules).toBe(FINGERSTYLE_CURRICULUM);
         const ids = exercises.map((exercise) => exercise.id);
@@ -234,11 +280,17 @@ describe("fingerstyle curriculum", () => {
         expect(drills.length).toBeGreaterThan(0);
         for (const exercise of drills) {
             const params = exercise.params as PatternDrillParams;
-            expect(params.patternId, exercise.id).toBeTruthy();
-            expect(PICK_PATTERNS[params.patternId as string], exercise.id).toBeDefined();
-            expect(params.chords?.length ?? 0, exercise.id).toBeGreaterThan(0);
-            for (const chord of params.chords ?? []) {
-                expect(PICK_CHORDS[chord], `${exercise.id} chord ${chord}`).toBeDefined();
+            if (params.pieceId) {
+                expect(PICK_PIECES[params.pieceId], exercise.id).toBeDefined();
+                expect(params.patternId, exercise.id).toBeUndefined();
+                expect(params.chords, exercise.id).toBeUndefined();
+            } else {
+                expect(params.patternId, exercise.id).toBeTruthy();
+                expect(PICK_PATTERNS[params.patternId as string], exercise.id).toBeDefined();
+                expect(params.chords?.length ?? 0, exercise.id).toBeGreaterThan(0);
+                for (const chord of params.chords ?? []) {
+                    expect(PICK_CHORDS[chord], `${exercise.id} chord ${chord}`).toBeDefined();
+                }
             }
             // defaultBpm = targetBpm − 15, floored at 40; a run needs the target tempo.
             expect(params.defaultBpm).toBe(Math.max(40, params.targetBpm - 15));
@@ -246,13 +298,14 @@ describe("fingerstyle curriculum", () => {
         }
     });
 
-    it("pins every drill and quiz of modules 1–11 to the plan's tables (section 3, stages I–III)", () => {
+    it("pins every drill, quiz and piece of modules 1–14 to the plan's tables (section 3, stages I–IV)", () => {
         expect(Object.keys(PLAN_MODULES)).toEqual(EXPECTED_ORDER);
         for (const module of FINGERSTYLE_CURRICULUM) {
             const plan = PLAN_MODULES[module.id] as PlanModule;
             expect(module.exercises, module.id).toHaveLength(plan.exercises.length);
             // An "L" cell is a link and no exercise; a "—" cell adds nothing.
-            expect((module.supplementary ?? []).map((link) => link.href), `${module.id} links`).toEqual(plan.link ? [plan.link] : []);
+            const expectedLinks = plan.links ?? (plan.link ? [plan.link] : []);
+            expect((module.supplementary ?? []).map((link) => link.href), `${module.id} links`).toEqual(expectedLinks);
             module.exercises.forEach((exercise, index) => {
                 const cell = plan.exercises[index] as PlanExercise;
                 const at = `${module.id} exercise ${index + 1}`;
@@ -268,6 +321,12 @@ describe("fingerstyle curriculum", () => {
                 }
                 expect(exercise.engine, at).toBe("pattern-drill");
                 const params = exercise.params as PatternDrillParams;
+                if ("pieceId" in cell) {
+                    expect(params.pieceId, at).toBe(cell.pieceId);
+                    expect(params.targetBpm, at).toBe(cell.targetBpm);
+                    expect(isNonGating(exercise), at).toBe(Boolean(cell.extra));
+                    return;
+                }
                 expect(params.patternId, at).toBe(cell.patternId);
                 expect(params.chords, at).toEqual(cell.chords);
                 expect(params.targetBpm, at).toBe(cell.targetBpm);

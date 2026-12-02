@@ -2878,6 +2878,21 @@
                 "name": "Wzory Travisa przez zmiany akordów",
                 "term": "Travis through Changes",
                 "theory": "Pełna faktura Travisa: kciuk gra bas naprzemienny, palce outside-in, a lewa ręka zmienia chwyty co takt. Zacznij od C–G–Am–F, potem G–Em–C–D — progresje, które wracają w tysiącach piosenek. Nie przerywaj basu na zmianie akordu: to on trzyma słuchacza, więc zmieniaj chwyty w cieniu uderzeń kciuka. Wariant ze szczypnięciem na początku taktu to ostatnie piętro."
+            },
+            "fs-melody-bass": {
+                "name": "Melodia nad stałym basem",
+                "term": "Melody and Bass",
+                "theory": "Melodia na dwóch górnych strunach leży nad basem granym na raz. Kciuk bierze struny 6, 5 i 4, a palce prowadzą śpiew. Oda do radości i Amazing Grace to dwa utwory, które zamykają ten moduł. Scarborough Fair korzysta z tej samej faktury obok nich."
+            },
+            "fs-studies": {
+                "name": "Etiudy klasyczne",
+                "term": "Studies",
+                "theory": "Trzy krótkie etiudy klasyczne przenoszą wzory arpeggio na całe utwory. Carulli i Tárrega zamykają moduł. Aguado jest trzecią etiudą. Każda grana jest we własnym tempie: 40 BPM to dolna granica metronomu, a każde tempo od 40 w górę liczy się jako pełne przejście."
+            },
+            "fs-travis-tune": {
+                "name": "Melodia nad basem Travisa",
+                "term": "Travis Tune",
+                "theory": "Ostatni etap kładzie melodię na basie naprzemiennym Travisa. Oh Susanna korzysta tylko z akordów C, F i G. Wildwood Flower powtarza tę fakturę w drugiej melodii. Kciuk nie przerywa basu, gdy palce grają śpiew."
             }
         },
         "ex": {
@@ -3800,6 +3815,38 @@
             "fs-travis-changes.e3": {
                 "name": "Ze szczypnięciem na początku taktu",
                 "desc": "Outside-in przez C–G–Am–F ze szczypnięciem kciuk+palec na „raz” każdego taktu. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
+            },
+            "fs-melody-bass.e1": {
+                "name": "Oda do radości",
+                "desc": "Jedna zwrotka tematu Ody do radości w otwartym C: melodia na strunach 1–2, bas na raz. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-melody-bass.e2": {
+                "name": "Amazing Grace",
+                "desc": "Jedna zwrotka w 3/4, otwarte C, ta sama faktura melodii nad basem. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-melody-bass.e3": {
+                "name": "Scarborough Fair",
+                "desc": "Jedna zwrotka w 3/4, otwarte a-moll, melodia na strunach 1–2 nad basem na raz. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
+            },
+            "fs-studies.e1": {
+                "name": "Andantino G-dur Carulliego",
+                "desc": "Całe krótkie Andantino G-dur, we własnym tempie. Próg to 40 BPM, dolna granica metronomu, więc każde tempo od 40 w górę liczy się jako pełne przejście. Trzy pełne przejścia kończą ćwiczenie. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-studies.e2": {
+                "name": "Etiuda e-moll Tárregi",
+                "desc": "Cała krótka etiuda e-moll, we własnym tempie. Próg to 40 BPM, dolna granica metronomu, więc każde tempo od 40 w górę liczy się jako pełne przejście. Trzy pełne przejścia kończą ćwiczenie. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-studies.e3": {
+                "name": "Etiuda a-moll Aguada",
+                "desc": "Cała krótka etiuda a-moll, we własnym tempie. Próg to 40 BPM, dolna granica metronomu, więc każde tempo od 40 w górę liczy się jako pełne przejście. Trzy pełne przejścia kończą ćwiczenie. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
+            },
+            "fs-travis-tune.e1": {
+                "name": "Oh Susanna",
+                "desc": "Jedna zwrotka w 4/4 nad basem naprzemiennym Travisa. Akordy to C, F i G. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun."
+            },
+            "fs-travis-tune.e2": {
+                "name": "Wildwood Flower",
+                "desc": "Jedna zwrotka melodii z 1860 roku w 4/4, ta sama faktura Travisa, akordy spośród C, F i G. Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie poprawność strun. Ćwiczenie dodatkowe."
             }
         },
         "pick": {
@@ -3850,7 +3897,9 @@
             "functionalEar": "Otwórz trening funkcyjny",
             "intervalTrainer": "Otwórz trening interwałów",
             "triadsTrack": "Otwórz ścieżkę Trójdźwięki",
-            "tapTheBeat": "Otwórz Wystukaj rytm"
+            "tapTheBeat": "Otwórz Wystukaj rytm",
+            "melodyOnTop": "Melodia na górze trójdźwięków",
+            "triadPairs": "Pary trójdźwięków w solówce"
         },
         "hints": {
             "lickPent3Descent": "Zagrywka: zjazd przez boks",
@@ -4166,13 +4215,14 @@
             "fingerstyle": {
                 "tab": "Fingerstyle",
                 "title": "Fingerstyle",
-                "description": "Nauka fingerstyle w 11 modułach: ustawienie prawej ręki i nazwy palców p-i-m-a, wzory arpeggio na otwartych chwytach, planting, akordy blokowe i Travis picking z basem naprzemiennym — wzory, quizy i drilli z metronomem.",
+                "description": "Nauka fingerstyle w 14 modułach: ustawienie prawej ręki i nazwy palców p-i-m-a, wzory arpeggio na otwartych chwytach, planting, akordy blokowe, Travis picking z basem naprzemiennym oraz utwory etapu IV — melodia nad basem, etiudy klasyczne i melodia w fakturze Travisa.",
                 "promise": "Zagraj pierwsze wzory prawej ręki na otwartych chwytach i dojdź do Travisa z basem naprzemiennym.",
                 "duration": "Ok. 2–3 miesięcy przy 15 minutach dziennie",
                 "stages": {
                     "hand": "Ręka i kciuk (1–3)",
                     "patterns": "Wzory arpeggio (4–7)",
-                    "travis": "Bas naprzemienny (8–11)"
+                    "travis": "Bas naprzemienny (8–11)",
+                    "pieces": "Utwory (12–14)"
                 }
             }
         },

@@ -60,7 +60,7 @@ export const TRACK_META = {
         path: "/improv/fingerstyle",
         seo: {
             title: "Fingerstyle Guitar Roadmap | FretMemo",
-            description: "Learn fingerstyle guitar in 11 modules: right-hand posture and p-i-m-a naming, arpeggio patterns over open chords, planting, block chords, and Travis picking with alternating bass — patterns, quizzes and metronome drills.",
+            description: "Learn fingerstyle guitar in 14 modules: right-hand posture and p-i-m-a naming, arpeggio patterns over open chords, planting, block chords, Travis picking with alternating bass, and stage IV pieces — melodies over a bass, classical etudes, and a Travis tune.",
         },
     },
 } satisfies Record<string, TrackMeta>;

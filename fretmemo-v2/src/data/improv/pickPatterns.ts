@@ -3,7 +3,7 @@
  * engine. A pattern is one bar of finger/string slots written without a chord
  * — "B1"–"B4" stand for the chord's alternating-bass strings (PickChord.bass)
  * and resolve in lib/improv/pickPattern.ts. Pieces carry their own frets per
- * bar (PickPiece below, data arrives in phase 6) and play through the same
+ * bar (PickPiece below; the eight pieces live in pickPieces.ts) and play through the same
  * engine; new patterns are added by data alone.
  */
 

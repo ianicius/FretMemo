@@ -2864,6 +2864,21 @@
                 "name": "Travis patterns through chord changes",
                 "term": "Travis through Changes",
                 "theory": "The full Travis texture: the thumb plays the alternating bass, the fingers play outside-in, and the left hand changes chords every bar. Start with C–G–Am–F, then G–Em–C–D — progressions that come back in thousands of songs. Never let the bass drop on a change: it is what holds the listener, so switch chords in the shadow of the thumb's strokes. The variant with a pinch on the first beat is the last floor up."
+            },
+            "fs-melody-bass": {
+                "name": "Melody over a steady bass",
+                "term": "Melody and Bass",
+                "theory": "A melody on the top two strings sits over a bass note on beat one. The thumb takes strings 6, 5 and 4, and the fingers carry the tune. Ode to Joy and Amazing Grace are the two pieces that gate this module. Scarborough Fair uses the same texture beside them."
+            },
+            "fs-studies": {
+                "name": "Classical etudes",
+                "term": "Studies",
+                "theory": "Three short classical etudes put the arpeggio patterns to work on complete pieces. Carulli and Tárrega gate the module. Aguado is the third etude. Each one is played at your own tempo: 40 BPM is the metronome floor, and any tempo at or above 40 counts as a full pass."
+            },
+            "fs-travis-tune": {
+                "name": "A tune over Travis bass",
+                "term": "Travis Tune",
+                "theory": "The last stage sets a tune over Travis alternating bass. Oh Susanna uses only the chords C, F and G. Wildwood Flower repeats that texture in a second melody. The thumb keeps the bass moving while the fingers play the tune."
             }
         },
         "ex": {
@@ -3786,6 +3801,38 @@
             "fs-travis-changes.e3": {
                 "name": "With a pinch on the first beat",
                 "desc": "Outside-in through C–G–Am–F with a thumb-and-finger pinch on the first stroke of every bar. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
+            },
+            "fs-melody-bass.e1": {
+                "name": "Ode to Joy",
+                "desc": "One verse of the Ode to Joy theme in open C: the melody on strings 1–2, a bass note on beat 1. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-melody-bass.e2": {
+                "name": "Amazing Grace",
+                "desc": "One verse in 3/4, open C, with the same melody-over-bass texture. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-melody-bass.e3": {
+                "name": "Scarborough Fair",
+                "desc": "One verse in 3/4, open A minor, melody on strings 1–2 over a bass on beat 1. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
+            },
+            "fs-studies.e1": {
+                "name": "Carulli Andantino in G",
+                "desc": "The complete short Andantino in G, at your own tempo. The pass threshold is 40 BPM, the floor of the metronome, so any tempo at or above 40 counts as a full pass. Three full runs complete the exercise. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-studies.e2": {
+                "name": "Tárrega etude in E minor",
+                "desc": "The complete short etude in E minor, at your own tempo. The pass threshold is 40 BPM, the floor of the metronome, so any tempo at or above 40 counts as a full pass. Three full runs complete the exercise. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-studies.e3": {
+                "name": "Aguado etude in A minor",
+                "desc": "The complete short etude in A minor, at your own tempo. The pass threshold is 40 BPM, the floor of the metronome, so any tempo at or above 40 counts as a full pass. Three full runs complete the exercise. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
+            },
+            "fs-travis-tune.e1": {
+                "name": "Oh Susanna",
+                "desc": "One verse in 4/4 over Travis alternating bass. The chords are C, F and G. A verified pass attests the rhythm of the hits, not string accuracy."
+            },
+            "fs-travis-tune.e2": {
+                "name": "Wildwood Flower",
+                "desc": "One verse of the 1860 tune in 4/4, the same Travis texture, chords among C, F and G. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
             }
         },
         "pick": {
@@ -3836,7 +3883,9 @@
             "functionalEar": "Open the functional ear trainer",
             "intervalTrainer": "Open the interval trainer",
             "triadsTrack": "Open the Triads track",
-            "tapTheBeat": "Open Tap the Beat"
+            "tapTheBeat": "Open Tap the Beat",
+            "melodyOnTop": "Melody on top of the triads",
+            "triadPairs": "Triad pairs in the solo"
         },
         "hints": {
             "lickPent3Descent": "Lick: down through the box",
@@ -4152,13 +4201,14 @@
             "fingerstyle": {
                 "tab": "Fingerstyle",
                 "title": "Fingerstyle",
-                "description": "Learn fingerstyle guitar in 11 modules: right-hand posture and p-i-m-a naming, arpeggio patterns over open chords, planting, block chords, and Travis picking with alternating bass — patterns, quizzes and metronome drills.",
+                "description": "Learn fingerstyle guitar in 14 modules: right-hand posture and p-i-m-a naming, arpeggio patterns over open chords, planting, block chords, Travis picking with alternating bass, and stage IV pieces — melodies over a bass, classical etudes, and a Travis tune.",
                 "promise": "Play your first right-hand patterns over open chords and work up to Travis picking with alternating bass.",
                 "duration": "About 2–3 months at 15 minutes a day",
                 "stages": {
                     "hand": "Hand and thumb (1–3)",
                     "patterns": "Arpeggio patterns (4–7)",
-                    "travis": "Alternating bass (8–11)"
+                    "travis": "Alternating bass (8–11)",
+                    "pieces": "Pieces (12–14)"
                 }
             }
         },

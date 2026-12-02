@@ -1,11 +1,9 @@
 /**
- * Fingerstyle track: 11 modules in three stages — right hand and thumb,
- * arpeggio patterns, alternating bass (Travis picking). The order is a 1:1
- * transcription of `gauntlet/fingerstyle-training/sources/fingerstyle-plan.md`
- * (section 3, modules 1–11 of 14) and is guarded by
- * fingerstyleCurriculum.test.ts. Modules 12–14 (melody, studies, Travis tune)
- * and the roadmap's fourth stage arrive with the PickPiece data in phase 6 —
- * DO NOT reorder, add or remove entries until then.
+ * Fingerstyle track: 14 modules in four stages — right hand and thumb,
+ * arpeggio patterns, alternating bass (Travis picking), then pieces.
+ * The order is a 1:1 transcription of
+ * `gauntlet/fingerstyle-training/sources/fingerstyle-plan.md` (section 3)
+ * and is guarded by fingerstyleCurriculum.test.ts. Do not reorder modules 1–11.
  *
  * Pure data on the shared engines: the pattern drill (PatternDrill.tsx over
  * data/improv/pickPatterns.ts + pickChords.ts) and the choice quiz
@@ -65,6 +63,33 @@ function pickQuiz(
 }
 
 const TAP_THE_BEAT = { labelKey: "improv.supplementary.tapTheBeat", href: "/rhythm/tap-beat" };
+
+/** Stage IV of the triads track: melody on top (plan section 3, module 12's "L"). */
+const MELODY_ON_TOP = { labelKey: "improv.supplementary.melodyOnTop", href: "/improv/triad-melody" };
+const TRIAD_PAIRS = { labelKey: "improv.supplementary.triadPairs", href: "/improv/triad-pairs" };
+
+function pieceDrill(
+    moduleId: string,
+    suffix: string,
+    pieceId: string,
+    targetBpm: number,
+    options?: { nonGating?: boolean },
+): ImprovExercise {
+    return {
+        id: `${moduleId}.${suffix}`,
+        engine: "pattern-drill",
+        nameKey: `improv.ex.${moduleId}.${suffix}.name`,
+        descKey: `improv.ex.${moduleId}.${suffix}.desc`,
+        params: {
+            pieceId,
+            // Start 15 BPM under the pass threshold, never under 40. Own-tempo studies sit on that floor.
+            defaultBpm: Math.max(40, targetBpm - 15),
+            targetBpm,
+            requiredRuns: DRILL_RUNS,
+            nonGating: options?.nonGating,
+        },
+    };
+}
 
 export const FINGERSTYLE_CURRICULUM: ImprovModule[] = [
     /* ─────────── Stage I: right hand and thumb ─────────── */
@@ -177,6 +202,40 @@ export const FINGERSTYLE_CURRICULUM: ImprovModule[] = [
             patternDrill("fs-travis-changes", "e1", "travis-outside-in", ["C", "G", "Am", "F"], 70),
             patternDrill("fs-travis-changes", "e2", "travis-outside-in", ["G", "Em", "C", "D"], 70),
             patternDrill("fs-travis-changes", "e3", "travis-outside-in-pinch", ["C", "G", "Am", "F"], 70, { nonGating: true }),
+        ],
+    },
+
+    /* ─────────── Stage IV: melody and pieces ─────────── */
+    {
+        id: "fs-melody-bass",
+        order: 12,
+        theoryKey: "improv.modules.fs-melody-bass.theory",
+        supplementary: [MELODY_ON_TOP, TRIAD_PAIRS],
+        exercises: [
+            pieceDrill("fs-melody-bass", "e1", "ode-to-joy", 60),
+            pieceDrill("fs-melody-bass", "e2", "amazing-grace", 60),
+            pieceDrill("fs-melody-bass", "e3", "scarborough-fair", 60, { nonGating: true }),
+        ],
+    },
+    {
+        id: "fs-studies",
+        order: 13,
+        theoryKey: "improv.modules.fs-studies.theory",
+        exercises: [
+            // Own tempo: targetBpm is the engine floor (40) and requiredRuns stays 3, so any tempo at or above 40 is a full pass.
+            pieceDrill("fs-studies", "e1", "carulli-andantino-g", 40),
+            pieceDrill("fs-studies", "e2", "tarrega-estudio-em", 40),
+            pieceDrill("fs-studies", "e3", "aguado-estudio-am", 40, { nonGating: true }),
+        ],
+    },
+    {
+        id: "fs-travis-tune",
+        order: 14,
+        theoryKey: "improv.modules.fs-travis-tune.theory",
+        // Plan section 3 names a tab-browser link. The app has no such route (/scores is the score viewer), so the link is omitted.
+        exercises: [
+            pieceDrill("fs-travis-tune", "e1", "oh-susanna", 60),
+            pieceDrill("fs-travis-tune", "e2", "wildwood-flower", 60, { nonGating: true }),
         ],
     },
 ];
