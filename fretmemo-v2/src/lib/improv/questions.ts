@@ -18,6 +18,7 @@ import { generateBluesForm, generateBluesScale, generateBluesTones } from "./blu
 import { generateTriadInversion, generateVoiceLeading } from "./triadQuestions";
 import { generateEarChord, generateEarDegree, generateEarInterval, generateEarProgression } from "./earQuestions";
 import { generatePickBasics, generatePickPattern } from "./pickQuestions";
+import { generateRhythmValues } from "./rhythmQuestions";
 import { tone, type SoundStep } from "./questionSound";
 
 /* ─────────── Seeded PRNG ─────────── */
@@ -375,7 +376,8 @@ export type ChoiceGeneratorId =
     | "earChord"
     | "earProgression"
     | "pickBasics"
-    | "pickPattern";
+    | "pickPattern"
+    | "rhythmValues";
 
 export function listChoiceGeneratorIds(): ChoiceGeneratorId[] {
     return ["keySig", "modes", "triadBuild", "chordScaleMajor", "triadType", "chordScaleMelodic", "chordScaleHarmonic", "tritone", "secondaryDom", "borrowed", "pivot", "coltrane", "bluesForm", "bluesTones", "bluesScale", "triadInversion", "voiceLeading", "earDegree", "earInterval", "earChord", "earProgression", "pickBasics", "pickPattern"];
@@ -1169,6 +1171,7 @@ function generateQuestion(generatorId: ChoiceGeneratorId, rng: Rng, direction: s
             case "earProgression": return rng.pick(["function", "progression"]);
             case "pickBasics": return rng.pick(["fingers", "bass", "altBass", "planting"]);
             case "pickPattern": return rng.pick(["by-ear", "by-tab"]);
+            case "rhythmValues": return rng.pick(["duration", "count", "rest"]);
             default: return "mixed";
         }
     };
@@ -1227,6 +1230,7 @@ function generateQuestion(generatorId: ChoiceGeneratorId, rng: Rng, direction: s
         case "earProgression": return generateEarProgression(rng, pickDirection());
         case "pickBasics": return generatePickBasics(rng, pickDirection());
         case "pickPattern": return generatePickPattern(rng, pickDirection());
+        case "rhythmValues": return generateRhythmValues(rng, pickDirection());
         default: return withKeySigVisual(generateKeySig(rng, "key-notes"));
     }
 }

@@ -1952,7 +1952,8 @@
             "bendDrill": "Bends with the microphone",
             "voicingDrill": "Voicings on a string set",
             "echoDrill": "Play what you hear",
-            "patternDrill": "Right-hand pattern"
+            "patternDrill": "Right-hand pattern",
+            "rhythmDrill": "Rhythm drill"
         },
         "quiz": {
             "circleTapKey": "Tap the key on the circle.",
@@ -2447,6 +2448,11 @@
                 "hintAltBassQuarters": "Alternating bass in quarters: the thumb alone cycles the chord's bass strings.",
                 "hintTravisOutsideIn": "Travis outside-in: the fingers come in from string 2 to string 1 between thumb hits.",
                 "hintTravisInsideOut": "Travis inside-out: the fingers start on string 1 and reach out to string 2 between thumb hits."
+            },
+            "rhythmValues": {
+                "duration": "Name the value in cell {{sourceId}}.",
+                "count": "How many notes are in cell {{sourceId}}?",
+                "rest": "Which slot is silent in pattern {{sourceId}}?"
             }
         },
         "modules": {
@@ -2879,6 +2885,66 @@
                 "name": "A tune over Travis bass",
                 "term": "Travis Tune",
                 "theory": "The last stage sets a tune over Travis alternating bass. Oh Susanna uses only the chords C, F and G. Wildwood Flower repeats that texture in a second melody. The thumb keeps the bass moving while the fingers play the tune."
+            },
+            "rh-quarters": {
+                "name": "Quarter notes and the quarter rest",
+                "term": "Quarter Pulse",
+                "theory": "A bar of 4/4 holds four quarter notes, counted one, two, three, four. A quarter rest is one beat of silence, and the count keeps going through it. Tap the written bar with the metronome until every rest lands in the same place. The quiz asks you to name the duration in the question."
+            },
+            "rh-eighths": {
+                "name": "Eighth notes and the and",
+                "term": "Eighth Notes",
+                "theory": "Each beat splits into two even eighth notes, counted one-and, two-and, three-and, four-and. The and is the note that sits between the taps of the pulse. Keep the hand moving on every eighth, even when a rest leaves a hole. Reading these bars is what passes the module, and counting the notes is extra practice."
+            },
+            "rh-motion": {
+                "name": "The hand keeps moving",
+                "term": "Steady Strumming Motion",
+                "theory": "The strumming hand does not stop when a string stays quiet. Downstrokes on the beat are the first pattern, four even attacks in the bar. Straight eighths are down and up on every eighth, with no silent slot. The motion stays the same, and only the sound comes and goes."
+            },
+            "rh-folk": {
+                "name": "The folk strum",
+                "term": "Folk Strum",
+                "theory": "The most common strum is down, then down-up, then a skipped slot and an upstroke, then down-up. Count it one, two-and, empty-and, four-and. The silent slot is a rest inside the pattern, not a pause in the arm. An extra quiz asks which slot stays quiet."
+            },
+            "rh-mute": {
+                "name": "A mute is an attack",
+                "term": "Muted Attacks",
+                "theory": "A muted strum is a sound, not a rest. The picking hand or the fretting fingers stop the note so it clicks, and that click still sits on the grid. Pop-rock puts the muted attack on beat three and keeps the eighths around it. The island pattern and reggae lean on the offbeats, and both are extra practice."
+            },
+            "rh-sixteenths": {
+                "name": "Straight sixteenths",
+                "term": "Sixteenth Notes",
+                "theory": "One beat divides into four even sixteenths, counted one-e-and-a. The reading cells mix sixteenths with longer notes and rests, still in 4/4. The strumming pattern keeps the hand on that finer grid and leaves some slots silent. Funk on the same grid is extra practice."
+            },
+            "rh-dotted": {
+                "name": "Dotted eighth and sixteenth",
+                "term": "Dotted Eighth",
+                "theory": "A dotted eighth lasts three sixteenths, and the short note after it fills the rest of the beat. The long note takes most of the beat, and the short one snaps in just before the next beat. Read both cells at a calm tempo so the short note does not rush. The rest of the bar stays in even quarter notes."
+            },
+            "rh-triplets": {
+                "name": "Eighth-note triplets and the shuffle",
+                "term": "Triplets and Shuffle",
+                "theory": "An eighth-note triplet splits the beat into three even notes. A shuffle plays the first and the third of that triplet and leaves the middle one out. The reading cells stay on the full triplet grid. The blues shuffle uses that same grid, and the blues shuffle module is there when you want the longer form."
+            },
+            "rh-compound": {
+                "name": "6/8 and quarter notes in 3/4",
+                "term": "6/8 and 3/4",
+                "theory": "In 6/8 the bar has two big beats, and each beat holds three eighth notes. The reading cells put accents and rests inside that grouping. A separate cell is three quarter notes in 3/4, with the accent on the first. The extra groove is a slow ballad on a triplet grid."
+            },
+            "rh-sync": {
+                "name": "Anticipating the beat",
+                "term": "Syncopation",
+                "theory": "Syncopation puts an attack just before a beat instead of on it. One reading cell rests on beat one and sounds on the and, so the note pushes into beat two. The other rests on beat three and sounds on the and, so the note pushes into beat four. The strumming pattern uses the same idea, with muted hits and empty slots kept inside the bar."
+            },
+            "rh-echo": {
+                "name": "Listen, then play it back",
+                "term": "Echo",
+                "theory": "You hear two bars, then you play two bars of the same groove. Straight eighth rock and the blues shuffle both pass this module. Reggae on the offbeats is the same kind of echo, and it is extra practice. Match the pocket you just heard instead of starting a new pattern."
+            },
+            "rh-changes": {
+                "name": "One pattern through the changes",
+                "term": "Strumming through Changes",
+                "theory": "The folk strum stays the same while the chord changes every bar. The progression is C, G, Am, then F, one chord to the bar. Move the fretting hand in the shadow of beat one so the pattern does not stumble. The picking hand keeps the count even while the grip changes."
             }
         },
         "ex": {
@@ -3833,6 +3899,138 @@
             "fs-travis-tune.e2": {
                 "name": "Wildwood Flower",
                 "desc": "One verse of the 1860 tune in 4/4, the same Travis texture, chords among C, F and G. A verified pass attests the rhythm of the hits, not string accuracy. Extra practice."
+            },
+            "rh-quarters.e1": {
+                "name": "Name the duration",
+                "desc": "Name the quarter, eighth, sixteenth or rest the question asks about."
+            },
+            "rh-quarters.e2": {
+                "name": "Quarter pulse with a rest",
+                "desc": "Tap quarter notes with one quarter rest in the bar, at 72 BPM."
+            },
+            "rh-quarters.e3": {
+                "name": "Rest, then quarters",
+                "desc": "Tap a bar that starts with a quarter rest and continues in quarter notes, at 72 BPM."
+            },
+            "rh-eighths.e1": {
+                "name": "Eighths with a gap",
+                "desc": "Tap eighth notes in 4/4 with one attack missing, at 72 BPM."
+            },
+            "rh-eighths.e2": {
+                "name": "Quarters mixed with eighths",
+                "desc": "Tap a mix of quarter notes, eighth notes and a short rest, at 72 BPM."
+            },
+            "rh-eighths.e3": {
+                "name": "How many notes",
+                "desc": "Count the notes in the bar. Extra practice."
+            },
+            "rh-motion.e1": {
+                "name": "Downstrokes on the beat",
+                "desc": "Four downstrokes in the bar, with the strings muted, at 72 BPM. The arm comes back through the gaps."
+            },
+            "rh-motion.e2": {
+                "name": "Straight eighths",
+                "desc": "Down and up on every eighth, with no silent slot, at 72 BPM."
+            },
+            "rh-folk.e1": {
+                "name": "Folk strum",
+                "desc": "Down, down-up, a skip and an up, then down-up, at 80 BPM. The empty slot stays quiet while the arm keeps moving."
+            },
+            "rh-folk.e2": {
+                "name": "Which slot is silent",
+                "desc": "Point to the strum slot that rests. Extra practice."
+            },
+            "rh-mute.e1": {
+                "name": "Muted hit on beat three",
+                "desc": "The folk shape with a muted attack on beat three, at 72 BPM. The mute is a hit, not a rest."
+            },
+            "rh-mute.e2": {
+                "name": "Island strum",
+                "desc": "An offbeat pattern with space near the end of the bar, at 72 BPM. Extra practice."
+            },
+            "rh-mute.e3": {
+                "name": "Reggae offbeats",
+                "desc": "Upstrokes on the ands, with the beats left empty, at 72 BPM. Extra practice."
+            },
+            "rh-sixteenths.e1": {
+                "name": "Sixteenths with a longer note",
+                "desc": "Read a bar that mixes sixteenths, eighths and a quarter note, at 60 BPM."
+            },
+            "rh-sixteenths.e2": {
+                "name": "Sixteenths and rests",
+                "desc": "Read a bar of eighths and sixteenths with rests inside the beat, at 60 BPM."
+            },
+            "rh-sixteenths.e3": {
+                "name": "Sixteenth strum",
+                "desc": "Keep the pick moving on a sixteenth grid and leave some slots silent, at 60 BPM."
+            },
+            "rh-sixteenths.e4": {
+                "name": "Funk sixteenths",
+                "desc": "A tighter sixteenth groove with muted attacks, at 60 BPM. Extra practice."
+            },
+            "rh-dotted.e1": {
+                "name": "Dotted eighth, then even notes",
+                "desc": "Read a dotted eighth plus a sixteenth, then even notes, at 66 BPM."
+            },
+            "rh-dotted.e2": {
+                "name": "Dotted figure after a rest",
+                "desc": "Read a dotted rhythm that begins after a short rest, at 66 BPM."
+            },
+            "rh-triplets.e1": {
+                "name": "Triplet grid",
+                "desc": "Tap a bar on an eighth-note triplet grid, at 72 BPM."
+            },
+            "rh-triplets.e2": {
+                "name": "Triplets with rests",
+                "desc": "Tap triplets with rests inside the grid, at 72 BPM."
+            },
+            "rh-triplets.e3": {
+                "name": "Blues shuffle",
+                "desc": "Strum the shuffle on a triplet grid, long then short, at 80 BPM. The middle note of each triplet stays out."
+            },
+            "rh-compound.e1": {
+                "name": "Two groups in 6/8",
+                "desc": "Read a 6/8 bar grouped as two beats of three eighths, at 60 BPM."
+            },
+            "rh-compound.e2": {
+                "name": "Rests inside 6/8",
+                "desc": "Read a 6/8 bar with rests inside the groups, at 60 BPM."
+            },
+            "rh-compound.e3": {
+                "name": "Three quarters in 3/4",
+                "desc": "Tap three quarter notes in 3/4, with the accent on the first, at 72 BPM."
+            },
+            "rh-compound.e4": {
+                "name": "Slow ballad",
+                "desc": "A slow ballad on a triplet grid, long then short in each beat, at 60 BPM. Extra practice."
+            },
+            "rh-sync.e1": {
+                "name": "Push into beat two",
+                "desc": "Rest on beat one, sound on the and, then quarter notes, at 72 BPM."
+            },
+            "rh-sync.e2": {
+                "name": "Push into beat four",
+                "desc": "Quarter notes on beats one and two, a rest on beat three, then a note on the and, at 72 BPM."
+            },
+            "rh-sync.e3": {
+                "name": "Syncopated strum",
+                "desc": "A strum with muted hits and empty slots inside the bar, at 72 BPM."
+            },
+            "rh-echo.e1": {
+                "name": "Echo the straight rock groove",
+                "desc": "Listen to two bars of straight eighth rock, then play those two bars, at 76 BPM."
+            },
+            "rh-echo.e2": {
+                "name": "Echo the shuffle",
+                "desc": "Listen to two bars of the blues shuffle, then play them back, at 80 BPM."
+            },
+            "rh-echo.e3": {
+                "name": "Echo the offbeats",
+                "desc": "Listen to two bars of offbeat reggae, then play them back, at 72 BPM. Extra practice."
+            },
+            "rh-changes.e1": {
+                "name": "Folk strum through C–G–Am–F",
+                "desc": "Keep the folk strum going while the chord changes every bar through C, G, Am and F, at 72 BPM."
             }
         },
         "pick": {
@@ -3866,6 +4064,16 @@
                 }
             }
         },
+        "rhythm": {
+            "q": {
+                "quarter": "quarter note",
+                "eighth": "eighth note",
+                "sixteenth": "sixteenth note",
+                "quarterRest": "quarter rest",
+                "eighthRest": "eighth rest",
+                "sixteenthRest": "sixteenth rest"
+            }
+        },
         "practiceLink": {
             "threshold": "Every position: ≥{{minAnswers}} answers, ≥{{minAccuracy}}% accuracy",
             "coverage": "Mastered positions",
@@ -3885,7 +4093,8 @@
             "triadsTrack": "Open the Triads track",
             "tapTheBeat": "Open Tap the Beat",
             "melodyOnTop": "Melody on top of the triads",
-            "triadPairs": "Triad pairs in the solo"
+            "triadPairs": "Triad pairs in the solo",
+            "bluesShuffle": "Open the blues shuffle"
         },
         "hints": {
             "lickPent3Descent": "Lick: down through the box",
@@ -4209,6 +4418,19 @@
                     "patterns": "Arpeggio patterns (4–7)",
                     "travis": "Alternating bass (8–11)",
                     "pieces": "Pieces (12–14)"
+                }
+            },
+            "rhythm": {
+                "tab": "Rhythm",
+                "title": "Rhythm",
+                "description": "Learn rhythm in 12 modules: the quarter-note pulse and eighths, strumming patterns in 4/4, dotted notes, triplets and other grids, then syncopation and one pattern through a chord change.",
+                "promise": "Hold a steady pulse, strum the common patterns, and read the rhythm on the grid you are playing.",
+                "duration": "About 2–3 months at 15 minutes a day",
+                "stages": {
+                    "pulse": "Pulse (1–3)",
+                    "strumming": "Strumming in 4/4 (4–6)",
+                    "grids": "Other grids (7–9)",
+                    "sync": "Syncopation and changes (10–12)"
                 }
             }
         },

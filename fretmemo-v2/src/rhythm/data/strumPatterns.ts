@@ -73,6 +73,15 @@ export const STRUM_PATTERNS: StrumPattern[] = [
         slots: ["D", "U", "R", "U", "D", "R", "U", "R", "D", "U", "R", "U", "D", "R", "U", "R"],
         description: "Continuous 16th-grid motion with rests.",
     },
+    {
+        id: "straight-eights",
+        title: "Straight Eighths",
+        genre: "Universal",
+        difficulty: "beginner",
+        subdivision: 2,
+        slots: ["D", "U", "D", "U", "D", "U", "D", "U"],
+        description: "Down and up on every eighth, with no silent slot.",
+    },
 ];
 
 export function getExpectedStepFromSymbol(symbol: StrumStepSymbol): ExpectedStrumStep | null {

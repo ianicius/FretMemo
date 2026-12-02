@@ -25,6 +25,7 @@ export const ENGINE_LABEL_KEYS: Record<ImprovEngineType, string> = {
     "voicing-drill": "improv.engine.voicingDrill",
     "echo-drill": "improv.engine.echoDrill",
     "pattern-drill": "improv.engine.patternDrill",
+    "rhythm-drill": "improv.engine.rhythmDrill",
 };
 
 /** Per-bar cue of the phrasing loops (plan B4): play/rest bars and the 2+2 question–answer bars. */

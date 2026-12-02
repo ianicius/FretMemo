@@ -14,7 +14,8 @@ import { TRIADS_CURRICULUM } from "./triads";
 import { SEVENTHS_CURRICULUM } from "./sevenths";
 import { EAR_CURRICULUM } from "./ear";
 import { FINGERSTYLE_CURRICULUM } from "./fingerstyle";
-import { TRACK_META, type TrackMeta } from "./trackMeta";
+import { RHYTHM_CURRICULUM } from "./rhythm";
+import { LEARN_SESSION_PATH, TRACK_META, modulePath, type TrackMeta } from "./trackMeta";
 
 export interface Track extends TrackMeta {
     modules: ImprovModule[];
@@ -90,6 +91,16 @@ export const TRACKS: Track[] = [
             { labelKey: "improv.tracks.fingerstyle.stages.pieces", from: 12, to: 14 },
         ],
     },
+    {
+        ...TRACK_META.rhythm,
+        modules: RHYTHM_CURRICULUM,
+        stages: [
+            { labelKey: "improv.tracks.rhythm.stages.pulse", from: 1, to: 3 },
+            { labelKey: "improv.tracks.rhythm.stages.strumming", from: 4, to: 6 },
+            { labelKey: "improv.tracks.rhythm.stages.grids", from: 7, to: 9 },
+            { labelKey: "improv.tracks.rhythm.stages.sync", from: 10, to: 12 },
+        ],
+    },
 ];
 
 export const DEFAULT_TRACK = TRACKS[0] as Track;
@@ -115,4 +126,14 @@ export function getModule(moduleId: string | undefined): ImprovModule | undefine
 /** The track a module belongs to (the default track for unknown ids). */
 export function trackOfModule(moduleId: string): Track {
     return TRACKS.find((track) => track.modules.some((module) => module.id === moduleId)) ?? DEFAULT_TRACK;
+}
+
+/** Module page. The track comes from the registry, not from a hard-coded prefix. */
+export function learnModulePath(moduleId: string): string {
+    return modulePath(trackOfModule(moduleId).id, moduleId);
+}
+
+/** Day session. Pass a track id to keep the query the home and roadmap buttons already used. */
+export function learnSessionPath(trackId?: string): string {
+    return trackId ? `${LEARN_SESSION_PATH}?track=${trackId}` : LEARN_SESSION_PATH;
 }

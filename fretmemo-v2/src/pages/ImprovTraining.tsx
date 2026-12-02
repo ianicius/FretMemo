@@ -3,16 +3,18 @@
  *
  * Three views on one page component, for every track in the registry
  * (src/data/improv/tracks.ts):
- * - `/improv` and `/improv/<trackId>`: the roadmap of a track — its modules
- *   in order, with locked/available/passed status, overall progress and an
- *   unlock-all switch;
- * - `/improv/:moduleId`: module detail — theory card + all curriculum
+ * - `/learn/<trackId>`: the roadmap of a track — its modules in order, with
+ *   locked/available/passed status, overall progress and an unlock-all switch;
+ * - `/learn/<trackId>/<moduleId>`: module detail — theory card + curriculum
  *   exercises rendered by their engines;
- * - `/improv/session?track=<trackId>`: the session of the day.
+ * - `/learn/session?track=<trackId>`: the session of the day.
+ * Old `/improv` addresses redirect before this page renders. `rhythm-drill`
+ * renders RhythmDrill with the exercise tempo, metronome, and bar count
+ * pinned and adaptive tempo off. A finished tap run records exerciseRuns only.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, CheckCircle2, ChevronRight, GraduationCap, Lock, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,8 +35,10 @@ import { BendDrill } from "@/components/improv/BendDrill";
 import { VoicingDrill } from "@/components/improv/VoicingDrill";
 import { EchoDrill } from "@/components/improv/EchoDrill";
 import { PatternDrill } from "@/components/improv/PatternDrill";
+import { RhythmDrill } from "@/components/improv/RhythmDrill";
 import { REVIEW_ID, countCompletedModules, dailySession, passedQuizGenerators, reviewQuiz, isModuleUnlocked, isModuleComplete, isNonGating } from "@/data/improv/curriculum";
-import { DEFAULT_TRACK, TRACKS, getModule, getTrack, trackOfModule, type Track } from "@/data/improv/tracks";
+import { LEARN_SESSION_PATH } from "@/data/improv/trackMeta";
+import { DEFAULT_TRACK, TRACKS, getModule, getTrack, learnModulePath, learnSessionPath, trackOfModule, type Track } from "@/data/improv/tracks";
 import type { ChoiceGeneratorId } from "@/lib/improv/questions";
 import { useImprovStore } from "@/stores/useImprovStore";
 import { IMPROV_SESSION_MODE, useQuestStore } from "@/stores/useQuestStore";
@@ -45,19 +49,20 @@ import { trackEvent, trackFeatureOpened } from "@/lib/analytics";
 import { ArrowLeft as ArrowLeftIcon } from "lucide-react";
 
 export default function ImprovTraining() {
-    const { moduleId } = useParams<{ moduleId: string }>();
+    const { trackId, moduleId } = useParams<{ trackId?: string; moduleId?: string }>();
+    const { pathname } = useLocation();
     // Fetch the guitar samples now, so the first chord or lick is not the synth fallback.
     useEffect(() => preloadGuitarSamples(), []);
 
-    if (moduleId === "session") {
+    if (pathname.replace(/\/+$/, "") === LEARN_SESSION_PATH) {
         return <SessionView />;
     }
-    const track = moduleId ? getTrack(moduleId) : DEFAULT_TRACK;
-    if (track) {
+    const track = trackId ? getTrack(trackId) : undefined;
+    if (track && !moduleId) {
         // Keyed: switching tracks starts from a fresh roadmap (closed quizzes).
         return <RoadmapView key={track.id} track={track} />;
     }
-    return <ModuleView moduleId={moduleId as string} />;
+    return <ModuleView moduleId={moduleId ?? trackId ?? ""} />;
 }
 
 function RoadmapView({ track }: { track: Track }) {
@@ -220,7 +225,7 @@ function RoadmapView({ track }: { track: Track }) {
                                 {t("improv.roadmap.entranceTest")}
                             </Button>
                         )}
-                        <Button type="button" size="sm" variant="outline" onClick={() => navigate(`/improv/session?track=${track.id}`)}>
+                        <Button type="button" size="sm" variant="outline" onClick={() => navigate(learnSessionPath(track.id))}>
                             {t("improv.session.title")}
                         </Button>
                     </div>
@@ -266,7 +271,7 @@ function RoadmapView({ track }: { track: Track }) {
                             key={module.id}
                             type="button"
                             disabled={!unlocked}
-                            onClick={() => navigate(`/improv/${module.id}`)}
+                            onClick={() => navigate(learnModulePath(module.id))}
                             className={cn(
                                 "flex w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition",
                                 unlocked && "hover:bg-accent/50",
@@ -348,6 +353,8 @@ function renderImprovExercise(moduleId: string, exercise: ImprovExercise) {
             return <EchoDrill key={exercise.id} moduleId={moduleId} exercise={exercise} />;
         case "pattern-drill":
             return <PatternDrill key={exercise.id} moduleId={moduleId} exercise={exercise} />;
+        case "rhythm-drill":
+            return <RhythmDrill key={exercise.id} moduleId={moduleId} exercise={exercise} />;
         default:
             return null;
     }

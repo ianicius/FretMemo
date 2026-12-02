@@ -19,7 +19,7 @@ import { getLevelProgress } from "@/lib/progression";
 import { useQuestStore } from "@/stores/useQuestStore";
 import { useImprovStore } from "@/stores/useImprovStore";
 import { nextImprovExercise } from "@/data/improv/curriculum";
-import { TRACKS } from "@/data/improv/tracks";
+import { TRACKS, learnModulePath, learnSessionPath } from "@/data/improv/tracks";
 
 type PracticeMode = "fretboardToNote" | "tabToNote" | "noteToTab" | "playNotes" | "playTab";
 type ExerciseDifficulty = "beginner" | "intermediate" | "advanced";
@@ -433,11 +433,11 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="space-y-3">
                         <p className="text-sm font-medium">{t(improvNext.exercise.nameKey)}</p>
-                        <Button variant="outline" className="w-full justify-between" onClick={() => navigate(`/improv/${improvNext.module.id}`)}>
+                        <Button variant="outline" className="w-full justify-between" onClick={() => navigate(learnModulePath(improvNext.module.id))}>
                             {t(improvStarted ? 'home.improvContinue.continue' : 'home.improvContinue.start')}
                             <ArrowRight className="h-4 w-4" />
                         </Button>
-                        <Button className="w-full justify-between" onClick={() => navigate(`/improv/session?track=${track.id}`)}>
+                        <Button className="w-full justify-between" onClick={() => navigate(learnSessionPath(track.id))}>
                             {t('home.improvContinue.session')}
                             <ArrowRight className="h-4 w-4" />
                         </Button>

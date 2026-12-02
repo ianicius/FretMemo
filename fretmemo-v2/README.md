@@ -13,14 +13,12 @@ UI po polsku z terminami angielskimi; dokumentacja modułów w `docs/`.
 - **Theory** — eksplorator skal, koło kwintowe, CAGED, triady, biblioteka akordów, interwały.
 - **Ear Training** — dźwięk→gryf, interwały, jakość akordów, słuch funkcjonalny.
 - **Rhythm Dojo** — Tap the Beat, Strum Patterns, Rhythm Reading, Groove Lab.
-- **Improv Training (`/improv`)** — 22 moduły nauki improwizacji w kolejności z wideo źródłowego
-  (od dźwięków struny E po „Giant Steps"): teoria PL + terminy EN, quizy na gryfie, quizy zamknięte,
-  diagramy skal z metronomem i loopy akordowe z progami przejścia; postęp persystowany.
-  Moduł ma własną zakładkę „Improv" w nawigacji głównej (dolna belka + sidebar desktop).
-  Mapa modułów zostaje tylko tam. Pętla standardów (te same progresje i ten sam postęp)
-  jest też na końcu biblioteki Train (`/train`), za Rhythm Dojo, żeby ćwiczyć ją osobno.
-  Trasa Fingerstyle (`/improv/fingerstyle`) — 14 modułów: podstawy prawej ręki (p-i-m-a, kciuk),
-  wzory arpeggio, Travis z basem naprzemiennym i utwory etapu IV (melodia z basem, etiudy, melodia Travisa).
+- **Learn / Nauka (`/learn`)** — lista ścieżek. Mapy: `/learn/improv` (22 moduły, od dźwięków struny E po „Giant Steps"),
+  `/learn/blues`, `/learn/voicings`, `/learn/sevenths`, `/learn/ear`, `/learn/fingerstyle` (14 modułów: p-i-m-a, arpeggio,
+  Travis i utwory etapu IV) i **Rhythm / Rytm (`/learn/rhythm`)**. Moduł to `/learn/<ścieżka>/<moduł>`, sesja dnia `/learn/session`.
+  Stare adresy `/improv` i `/improv/...` przekierowują na te ścieżki i nie są osobnymi stronami. Zakładka „Learn" w nawigacji
+  (dolna belka + sidebar). Teoria PL + terminy EN, quizy, diagramy i loopy; postęp persystowany. Pętla standardów
+  jest też na końcu biblioteki Train (`/train`), za Rhythm Dojo. Dojo rytmu zostaje pod `/rhythm/...`.
   Architektura: `docs/improv-training.md`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -51,7 +51,7 @@ describe("track registry", () => {
         const moduleIds = ALL_MODULES.map((module) => module.id);
         expect(new Set(moduleIds).size).toBe(moduleIds.length);
         for (const track of TRACKS) {
-            // A track id is also a route under /improv/, next to the module ids and "session".
+            // A track id is a single path segment under /learn, next to "session", never a module id.
             expect(moduleIds).not.toContain(track.id);
             expect(track.id).not.toBe("session");
             expect(track.modules.map((module) => module.order)).toEqual(track.modules.map((_, index) => index + 1));
@@ -62,7 +62,7 @@ describe("track registry", () => {
                 expect(isExtraProgressId(track.extra.id)).toBe(true);
             }
         }
-        expect(getTrack("blues")?.path).toBe("/improv/blues");
+        expect(getTrack("blues")?.path).toBe("/learn/blues");
         expect(getTrack("blues-form")).toBeUndefined();
         expect(trackOfModule("blues-bends").id).toBe("blues");
         expect(trackOfModule("modes").id).toBe("improv");

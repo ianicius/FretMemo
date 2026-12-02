@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { TRACK_META_LIST } from "@/data/improv/trackMeta";
+import { LEARN_PATH, LEARN_SESSION_PATH, TRACK_META_LIST } from "@/data/improv/trackMeta";
+import { legacyImprovRedirect } from "@/data/improv/legacyImprovRedirect";
 
 type SeoRouteMeta = {
     title: string;
@@ -18,6 +19,9 @@ const DEFAULT_META: SeoRouteMeta = {
 };
 
 function getRouteMeta(pathname: string): SeoRouteMeta {
+    const redirected = legacyImprovRedirect(pathname);
+    if (redirected) return getRouteMeta(redirected);
+
     if (pathname === "/train") {
         return {
             title: "Train Guitar Drills, Technique & Theory | FretMemo",
@@ -36,11 +40,19 @@ function getRouteMeta(pathname: string): SeoRouteMeta {
         };
     }
 
-    if (pathname === "/learn") {
+    if (pathname === LEARN_PATH) {
         return {
             title: "Guitar Learning Paths | FretMemo",
             description: "Step-by-step guitar learning paths: improvisation, blues, and triads with voice leading. Each path has graded exercises, backing tracks and progress you can pick up any day.",
-            path: "/learn",
+            path: LEARN_PATH,
+        };
+    }
+
+    if (pathname === LEARN_SESSION_PATH) {
+        return {
+            title: "Daily Guitar Practice Session | FretMemo",
+            description: "A short daily practice session drawn from the current guitar learning path.",
+            path: LEARN_SESSION_PATH,
         };
     }
 
@@ -49,7 +61,8 @@ function getRouteMeta(pathname: string): SeoRouteMeta {
         return { ...track.seo, path: track.path };
     }
 
-    if (pathname.startsWith("/improv/")) {
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.length === 3 && pathname.startsWith(`${LEARN_PATH}/`) && TRACK_META_LIST.some((item) => item.id === segments[1])) {
         return {
             title: "Guitar Training Module | FretMemo",
             description:

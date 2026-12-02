@@ -7,6 +7,27 @@ import {
   SPA_PRECACHE_GLOB_PATTERNS,
   createSpaNavigationFallbackAllowlist,
 } from './scripts/spa-navigation-policy.ts'
+import { legacyImprovRedirect } from './src/data/improv/legacyImprovRedirect.ts'
+
+function redirectLegacyImprov(
+  req: { url?: string },
+  res: { statusCode: number; setHeader: (name: string, value: string) => void; end: () => void },
+  next: () => void,
+) {
+  const raw = req.url ?? "/"
+  const queryIndex = raw.indexOf("?")
+  const pathname = queryIndex === -1 ? raw : raw.slice(0, queryIndex)
+  const search = queryIndex === -1 ? "" : raw.slice(queryIndex)
+  const target = legacyImprovRedirect(pathname)
+  if (!target) {
+    next()
+    return
+  }
+  res.statusCode = 301
+  res.setHeader("Location", `${target}${search}`)
+  res.setHeader("Cache-Control", "no-store")
+  res.end()
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -16,6 +37,15 @@ export default defineConfig({
     emptyOutDir: false,
   },
   plugins: [
+    {
+      name: "legacy-improv-redirect",
+      configureServer(server) {
+        server.middlewares.use(redirectLegacyImprov)
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(redirectLegacyImprov)
+      },
+    },
     react(),
     // Resolves alphaTab's worker/worklet asset URLs in dev and build —
     // without it the AlphaSynth worker never boots in dev (silent stall).

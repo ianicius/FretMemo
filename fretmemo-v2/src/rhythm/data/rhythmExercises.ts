@@ -151,6 +151,37 @@ export const RHYTHM_READING_EXERCISES: RhythmReadingExercise[] = [
         subdivision: 2,
         tokens: [n(2, true), r(1), n(1), n(2), n(2), r(2), n(2)],
     },
+    {
+        id: "rr-waltz-quarters",
+        level: 6,
+        title: "Waltz Quarters",
+        description: "Three quarter notes in 3/4, accent on the first.",
+        difficulty: "intermediate",
+        timeSignatureTop: 3,
+        timeSignatureBottom: 4,
+        subdivision: 4,
+        tokens: [n(4, true), n(4), n(4)],
+    },
+    {
+        id: "rr-push-one",
+        level: 6,
+        title: "Push Into Two",
+        description: "Eighth rest on beat 1, eighth note on the and, then quarter notes.",
+        difficulty: "advanced",
+        timeSignatureTop: 4,
+        subdivision: 4,
+        tokens: [r(2), n(2), n(4), n(4), n(4)],
+    },
+    {
+        id: "rr-push-three",
+        level: 6,
+        title: "Push Into Four",
+        description: "Quarter notes on beats 1 and 2, eighth rest on beat 3, eighth note on the and, quarter on beat 4.",
+        difficulty: "advanced",
+        timeSignatureTop: 4,
+        subdivision: 4,
+        tokens: [n(4), n(4), r(2), n(2), n(4)],
+    },
 ];
 
 export function getRhythmReadingExercisesByLevel(level: RhythmReadingLevel): RhythmReadingExercise[] {

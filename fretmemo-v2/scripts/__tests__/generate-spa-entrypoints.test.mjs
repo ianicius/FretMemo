@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 import routeManifest from "../../app-route-entrypoints.json" with { type: "json" };
+import { legacyImprovRedirect } from "../../src/data/improv/legacyImprovRedirect.ts";
 import { generateSpaEntrypoints, validateSpaRoute } from "../generate-spa-entrypoints.mjs";
 
 const temporaryDirectories = [];
@@ -20,15 +21,40 @@ async function createOutputDirectory() {
 }
 
 describe("generateSpaEntrypoints", () => {
-  it("creates an identical application shell for every manifest route", async () => {
+  it("creates an identical application shell for every manifest route and keeps the list at 136", async () => {
     const outDir = await createOutputDirectory();
     const generated = await generateSpaEntrypoints({ outDir });
 
-    expect(routeManifest.routes).toHaveLength(123);
+    expect(routeManifest.routes).toHaveLength(136);
     expect(generated).toHaveLength(routeManifest.routes.length);
+    expect(routeManifest.routes.includes("/learn/rhythm")).toBe(true);
+    expect(routeManifest.routes.includes("/learn/rhythm/rh-folk")).toBe(true);
+    expect(routeManifest.routes.includes("/learn/session")).toBe(true);
+    expect(routeManifest.routes.includes("/rhythm/rhythm-reading")).toBe(true);
+    expect(routeManifest.routes.includes("/improv")).toBe(false);
+    expect(routeManifest.routes.includes("/improv/blues")).toBe(false);
+    expect(routeManifest.routes.includes("/improv/fs-hand")).toBe(false);
     for (const route of routeManifest.routes) {
-      expect(await readFile(join(outDir, route.slice(1), "index.html"), "utf8"))
-        .toBe("<html><body>FretMemo shell</body></html>");
+      expect(await readFile(join(outDir, route.slice(1), "index.html"), "utf8")).toBe(
+        "<html><body>FretMemo shell</body></html>",
+      );
+    }
+  });
+
+  it("redirects /improv/blues to /learn/blues and /improv/fs-hand to /learn/fingerstyle/fs-hand, and neither old URL is a page", () => {
+    expect(legacyImprovRedirect("/improv/blues")).toBe("/learn/blues");
+    expect(legacyImprovRedirect("/improv/fs-hand")).toBe("/learn/fingerstyle/fs-hand");
+    expect(legacyImprovRedirect("/improv")).toBe("/learn/improv");
+    expect(legacyImprovRedirect("/improv/session")).toBe("/learn/session");
+    expect(legacyImprovRedirect("/improv/fingerstyle")).toBe("/learn/fingerstyle");
+    expect(routeManifest.routes.includes("/improv/blues")).toBe(false);
+    expect(routeManifest.routes.includes("/improv/fs-hand")).toBe(false);
+    expect(routeManifest.routes.includes(legacyImprovRedirect("/improv/blues"))).toBe(true);
+    expect(routeManifest.routes.includes(legacyImprovRedirect("/improv/fs-hand"))).toBe(true);
+    for (const [from, to] of Object.entries(routeManifest.redirects)) {
+      expect(legacyImprovRedirect(from)).toBe(to);
+      expect(routeManifest.routes.includes(from)).toBe(false);
+      expect(routeManifest.routes.includes(to)).toBe(true);
     }
   });
 
@@ -48,17 +74,20 @@ describe("generateSpaEntrypoints", () => {
     expect(await readFile(join(outDir, "faq.html"), "utf8")).toBe("faq-sentinel");
   });
 
-  it.each(["../escape", "/../escape", "/blog", "/faq", "/v1/tool", "/v2/tool", "/blog\\tool", "/foo\\..\\v1"])(
-    "rejects unsafe or excluded route %s",
-    (route) => expect(() => validateSpaRoute(route)).toThrow(),
-  );
+  for (const route of ["../escape", "/../escape", "/blog", "/faq", "/v1/tool", "/v2/tool", "/blog\\tool", "/foo\\..\\v1"]) {
+    it(`rejects unsafe or excluded route ${route}`, () => {
+      expect(() => validateSpaRoute(route)).toThrow();
+    });
+  }
 
-  it.each([
+  for (const route of [
     "/BLOG", "/FAQ", "/V1", "/V2",
     "/blog.html", "/faq.html", "/v1.html", "/v2.html",
     "/blog.", "/faq.", "/v1.", "/v2.",
     "/BLOG.HTML", "/FAQ.HTML", "/V1.HTML", "/V2.HTML",
-  ])("rejects excluded static file or Windows alias %s", (route) => {
-    expect(() => validateSpaRoute(route)).toThrow();
-  });
+  ]) {
+    it(`rejects excluded static file or Windows alias ${route}`, () => {
+      expect(() => validateSpaRoute(route)).toThrow();
+    });
+  }
 });

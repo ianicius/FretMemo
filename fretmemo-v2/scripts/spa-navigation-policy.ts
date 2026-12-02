@@ -1,4 +1,4 @@
-import routeManifest from "../app-route-entrypoints.json";
+import routeManifest from "../app-route-entrypoints.json" with { type: "json" };
 
 export const SPA_PRECACHE_GLOB_PATTERNS = [
   "assets/**/*.{js,css}",

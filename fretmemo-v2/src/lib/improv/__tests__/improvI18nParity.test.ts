@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import en from "@/locales/en/translation.json";
 import pl from "@/locales/pl/translation.json";
 import { type BackingLoopParams } from "@/data/improv/curriculum";
+import { RHYTHM_CURRICULUM } from "@/data/improv/rhythm";
 import { ALL_MODULES, TRACKS } from "@/data/improv/tracks";
 
-// Every track shares the `improv` namespace, so the checks below cover all of them.
+// Rhythm is registered, so ALL_MODULES already ends with RHYTHM_CURRICULUM.
 const CURRICULUM = ALL_MODULES;
-const IMPROV_ORDER = ALL_MODULES.map((module) => module.id);
+const IMPROV_ORDER = CURRICULUM.map((module) => module.id);
+const RHYTHM_EXERCISE_IDS = RHYTHM_CURRICULUM.flatMap((module) => module.exercises.map((exercise) => exercise.id));
 const EXTRA_EXERCISE_IDS = TRACKS.flatMap((track) => (track.extra ? [track.extra.exercise.id] : []));
 
 /**
@@ -122,11 +124,36 @@ describe("improv i18n parity (en + pl)", () => {
         for (const locale of [en, pl]) {
             const exMap = locale.improv.ex as Record<string, { name: string; desc: string }>;
             const keys = Object.keys(exMap);
-            expect(keys.sort()).toEqual([...exerciseIds].sort());
+            expect([...keys].sort()).toEqual([...exerciseIds].sort());
+            expect(keys.slice(-RHYTHM_EXERCISE_IDS.length)).toEqual(RHYTHM_EXERCISE_IDS);
             for (const id of exerciseIds) {
                 expect(exMap[id]?.name).toBeTruthy();
                 expect(exMap[id]?.desc).toBeTruthy();
             }
+        }
+    });
+
+    it("the rhythm track card and the blues-shuffle link resolve in both locales", () => {
+        for (const locale of [en, pl]) {
+            const track = resolveKey(locale, "improv.tracks.rhythm") as {
+                tab: string;
+                title: string;
+                description: string;
+                promise: string;
+                duration: string;
+                stages: { pulse: string; strumming: string; grids: string; sync: string };
+            };
+            expect(track.tab).toBeTruthy();
+            expect(track.title).toBeTruthy();
+            expect(track.description).toBeTruthy();
+            expect(track.promise).toBeTruthy();
+            expect(track.duration).toBeTruthy();
+            expect(track.stages.pulse).toBeTruthy();
+            expect(track.stages.strumming).toBeTruthy();
+            expect(track.stages.grids).toBeTruthy();
+            expect(track.stages.sync).toBeTruthy();
+            expect(typeof resolveKey(locale, "improv.supplementary.bluesShuffle")).toBe("string");
+            expect(typeof resolveKey(locale, "improv.supplementary.tapTheBeat")).toBe("string");
         }
     });
 

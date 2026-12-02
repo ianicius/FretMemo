@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import routeManifest from "../../app-route-entrypoints.json" with { type: "json" };
+import { legacyImprovRedirect } from "../../src/data/improv/legacyImprovRedirect.ts";
 import {
   SPA_PRECACHE_GLOB_PATTERNS,
   createSpaNavigationFallbackAllowlist,
@@ -29,8 +30,8 @@ describe("SPA navigation fallback policy", () => {
     ]);
   });
 
-  it("allows only the root and manifest routes with optional trailing slashes", () => {
-    expect(routeManifest.routes).toHaveLength(123);
+  it("allows only the root and 136 manifest routes with optional trailing slashes", () => {
+    expect(routeManifest.routes).toHaveLength(136);
     expect(isAllowedNavigation("/")).toBe(true);
 
     for (const route of routeManifest.routes) {
@@ -40,7 +41,20 @@ describe("SPA navigation fallback policy", () => {
     }
   });
 
-  it.each([
+  it("redirects /improv/blues to /learn/blues and /improv/fs-hand to /learn/fingerstyle/fs-hand, and neither old URL stays a 200 page", () => {
+    expect(legacyImprovRedirect("/improv/blues")).toBe("/learn/blues");
+    expect(legacyImprovRedirect("/improv/fs-hand")).toBe("/learn/fingerstyle/fs-hand");
+    expect(routeManifest.routes.includes("/improv/blues")).toBe(false);
+    expect(routeManifest.routes.includes("/improv/fs-hand")).toBe(false);
+    expect(routeManifest.routes.includes("/learn/blues")).toBe(true);
+    expect(routeManifest.routes.includes("/learn/fingerstyle/fs-hand")).toBe(true);
+    expect(isAllowedNavigation("/improv/blues")).toBe(false);
+    expect(isAllowedNavigation("/improv/fs-hand")).toBe(false);
+    expect(isAllowedNavigation("/learn/blues")).toBe(true);
+    expect(isAllowedNavigation("/learn/fingerstyle/fs-hand")).toBe(true);
+  });
+
+  for (const route of [
     "/unknown",
     "/unknown/",
     "/train/unknown",
@@ -54,7 +68,9 @@ describe("SPA navigation fallback policy", () => {
     "/v1/tool",
     "/v2",
     "/v2/tool",
-  ])("lets non-application navigation %s fall through to the network", (route) => {
-    expect(isAllowedNavigation(route)).toBe(false);
-  });
+  ]) {
+    it(`lets non-application navigation ${route} fall through to the network`, () => {
+      expect(isAllowedNavigation(route)).toBe(false);
+    });
+  }
 });

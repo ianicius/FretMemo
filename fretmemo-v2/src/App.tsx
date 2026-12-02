@@ -1,10 +1,12 @@
 import { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, HashRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, HashRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import { RouteAnalyticsTracker } from "./components/analytics/RouteAnalyticsTracker";
 import { PageSkeleton } from "./components/ui/page-skeleton";
 import { ErrorBoundary } from "./components/ui/error-boundary";
 import { useSoundStore } from "./stores/useSoundStore";
+import { LEARN_PATH, LEARN_SESSION_PATH } from "./data/improv/trackMeta";
+import { legacyImprovRedirect } from "./data/improv/legacyImprovRedirect";
 
 const Home = lazy(() => import("./pages/Home"));
 const Practice = lazy(() => import("./pages/Practice"));
@@ -22,6 +24,13 @@ const Learn = lazy(() => import("./pages/Learn"));
 
 const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
 
+function LegacyImprovRedirect() {
+  const location = useLocation();
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const target = legacyImprovRedirect(path) ?? LEARN_PATH;
+  return <Navigate to={`${target}${location.search}${location.hash}`} replace />;
+}
+
 function AppRoutes() {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -38,9 +47,12 @@ function AppRoutes() {
           <Route path="/theory/:toolId" element={<TheoryTool />} />
           <Route path="/ear-training/:mode" element={<EarTraining />} />
           <Route path="/rhythm/:mode" element={<RhythmDojo />} />
-          <Route path="/learn" element={<Learn />} />
-          <Route path="/improv" element={<ImprovTraining />} />
-          <Route path="/improv/:moduleId" element={<ImprovTraining />} />
+          <Route path={LEARN_PATH} element={<Learn />} />
+          <Route path={LEARN_SESSION_PATH} element={<ImprovTraining />} />
+          <Route path={`${LEARN_PATH}/:trackId/:moduleId`} element={<ImprovTraining />} />
+          <Route path={`${LEARN_PATH}/:trackId`} element={<ImprovTraining />} />
+          <Route path="/improv" element={<LegacyImprovRedirect />} />
+          <Route path="/improv/:legacyId" element={<LegacyImprovRedirect />} />
           <Route path="/challenges" element={<Challenges />} />
           <Route path="/me" element={<Me />} />
           <Route path="/progress" element={<Navigate to="/me?section=progress" replace />} />

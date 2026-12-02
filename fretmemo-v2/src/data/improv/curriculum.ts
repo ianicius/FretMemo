@@ -22,7 +22,7 @@ import { applyInputLatencyCompensation, evaluateTapTiming } from "@/rhythm/engin
 
 /* ─────────── Engine parameter types ─────────── */
 
-export type ImprovEngineType = "choice-quiz" | "diagram-drill" | "backing-improv" | "practice-link" | "lick" | "bend-drill" | "voicing-drill" | "echo-drill" | "pattern-drill";
+export type ImprovEngineType = "choice-quiz" | "diagram-drill" | "backing-improv" | "practice-link" | "lick" | "bend-drill" | "voicing-drill" | "echo-drill" | "pattern-drill" | "rhythm-drill";
 
 /** Tonic for shapes/keys: sharp spellings plus the flat keys the curriculum needs. */
 export type ImprovKey = NoteName | "Bb" | "Db" | "Eb" | "Gb" | "Ab";
@@ -224,7 +224,8 @@ export type ImprovExerciseParams =
     | BendDrillParams
     | VoicingDrillParams
     | EchoDrillParams
-    | PatternDrillParams;
+    | PatternDrillParams
+    | RhythmDrillParams;
 
 /**
  * "Play what you hear": a cadence and a short phrase from the allowed degrees;
@@ -260,6 +261,27 @@ export interface PatternDrillParams {
     targetBpm: number;
     /** Full runs (every bar, with the metronome) required to pass the drill. */
     requiredRuns: number;
+    /** Extra practice that never gates module completion. */
+    nonGating?: boolean;
+}
+
+/**
+ * Rhythm drill (rhythm plan 5.2): a pinned reading cell, strum pattern, or
+ * groove preset. Tap passes count in `exerciseRuns`. Mic passes count only
+ * in `verifiedRuns`. Adaptive tempo stays in Rhythm Dojo, not on this engine.
+ * No screen is registered yet.
+ */
+export interface RhythmDrillParams {
+    /** Id of a reading cell, strum pattern, or groove preset. */
+    sourceId: string;
+    bpm: number;
+    /** Bars in one counted run. */
+    bars: number;
+    requiredRuns: number;
+    /** "tap" passes from exerciseRuns; "mic" passes only from verifiedRuns. */
+    verify: "tap" | "mic";
+    echo?: boolean;
+    chords?: string[];
     /** Extra practice that never gates module completion. */
     nonGating?: boolean;
 }
@@ -1515,6 +1537,13 @@ export function isExercisePassed(
             const params = exercise.params as PatternDrillParams;
             return (progress.exerciseRuns[exercise.id] ?? 0) >= params.requiredRuns;
         }
+        case "rhythm-drill": {
+            const params = exercise.params as RhythmDrillParams;
+            if (params.verify === "mic") {
+                return (progress.verifiedRuns?.[exercise.id] ?? 0) >= params.requiredRuns;
+            }
+            return (progress.exerciseRuns[exercise.id] ?? 0) >= params.requiredRuns;
+        }
         case "backing-improv": {
             const params = exercise.params as BackingLoopParams;
             // Variants are levels/contrasts the module teaches (12: root→7th
@@ -1554,6 +1583,13 @@ export function isExerciseVerified(
     exercise: ImprovExercise,
     progress: ImprovProgressShape | undefined,
 ): boolean {
+    // Mic rhythm-drill passes by reading verifiedRuns itself, so the
+    // exerciseRuns substitution below would hide those counts. Both verify
+    // modes are microphone-verified only when verifiedRuns meet the threshold.
+    if (exercise.engine === "rhythm-drill") {
+        const params = exercise.params as RhythmDrillParams;
+        return (progress?.verifiedRuns?.[exercise.id] ?? 0) >= params.requiredRuns;
+    }
     return isExercisePassed(exercise, { exerciseRuns: progress?.verifiedRuns ?? {} });
 }
 
@@ -1733,5 +1769,6 @@ export function dailySession(moduleState: ModuleStateShape, modules: ImprovModul
         ...pick("backing-improv"),
         ...pick("echo-drill"),
         ...pick("pattern-drill"),
+        ...pick("rhythm-drill"),
     ];
 }

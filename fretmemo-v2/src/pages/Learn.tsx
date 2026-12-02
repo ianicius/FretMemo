@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { countCompletedModules, nextImprovExercise } from "@/data/improv/curriculum";
-import { TRACKS } from "@/data/improv/tracks";
+import { TRACKS, learnModulePath } from "@/data/improv/tracks";
 import { useImprovStore } from "@/stores/useImprovStore";
 
 export default function Learn() {
@@ -60,7 +60,7 @@ export default function Learn() {
                                 )}
                                 <div className="flex flex-wrap gap-2">
                                     {next && (
-                                        <Button className="flex-1 justify-between" onClick={() => navigate(`/improv/${next.module.id}`)}>
+                                        <Button className="flex-1 justify-between" onClick={() => navigate(learnModulePath(next.module.id))}>
                                             {t(started ? "learn.continue" : "learn.start")}
                                             <ArrowRight className="h-4 w-4" />
                                         </Button>
