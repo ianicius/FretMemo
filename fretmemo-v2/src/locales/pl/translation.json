@@ -3812,6 +3812,10 @@
             "bar": "Takt {{bar}}",
             "legend": "kciuk (p) gra struny basowe (bursztynowy); i, m, a to palec wskazujący, środkowy i serdeczny (niebieski); pusta kolumna: struny wybrzmiewają; ×: struna wyciszona w tym chwycie",
             "empty": "Brak danych wzoru dla tego ćwiczenia.",
+            "micEnable": "Sprawdzaj mikrofonem",
+            "micDisable": "Wyłącz sprawdzanie mikrofonem",
+            "micHint": "Zweryfikowane zaliczenie potwierdza rytm uderzeń, nie to, która struna zagrała.",
+            "micError": "Mikrofon niedostępny — zalicz przebieg przyciskiem.",
             "q": {
                 "fingerP": "kciuk (p)",
                 "fingerI": "palec wskazujący (i)",

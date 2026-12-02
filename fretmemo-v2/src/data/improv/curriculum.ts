@@ -18,6 +18,7 @@ import type { ScaleShapeId } from "@/lib/improv/scaleShapes";
 import type { ChoiceGeneratorId } from "@/lib/improv/questions";
 import type { PracticeMode, ScaleType } from "@/stores/useGameStore";
 import type { DrumStyleId } from "@/lib/improv/drumStyles";
+import { applyInputLatencyCompensation, evaluateTapTiming } from "@/rhythm/engine/InputEvaluator";
 
 /* ─────────── Engine parameter types ─────────── */
 
@@ -245,6 +246,7 @@ export interface EchoDrillParams {
  * per bar (data/improv/pickChords.ts). A run counts after a full loop of all
  * bars with the metronome at `targetBpm` or faster; the tab timeline, the
  * metronome scheduler and the self-marked runs live in PatternDrill.tsx.
+ * A mic pass uses patternMicPass and recordLoopPass; the button stays unverified.
  */
 export interface PatternDrillParams {
     /** Pattern id from PICK_PATTERNS played over `chords`; pieces are plan phase 6. */
@@ -1383,6 +1385,82 @@ export function micLoopPass(hits: number, chordCount: number): boolean {
     if (chordCount <= 0) return false;
     const required = Math.max(1, Math.ceil((chordCount * 3) / 4));
     return hits >= required;
+}
+
+/** One expected pattern attack: when it should sound, and which bar it belongs to. */
+export interface PatternMicStep {
+    timeSec: number;
+    bar: number;
+}
+
+export interface PatternMicPassResult {
+    pass: boolean;
+    hitSteps: number;
+    expectedSteps: number;
+    /** Extra onsets per bar index that appears on a step. Bars with none are 0. */
+    extrasByBar: Record<number, number>;
+}
+
+/**
+ * Mic-verified pattern-drill pass (fingerstyle plan phase 5): rhythm only.
+ * A loop passes when at least 80% of the expected steps are hit inside
+ * InputEvaluator's "ok" window and no bar has more than 2 extra hits.
+ * Pitch is not considered. An empty step list does not pass.
+ */
+export function patternMicPass(
+    steps: readonly PatternMicStep[],
+    onsetTimesSec: readonly number[],
+    inputLatencyMs: number,
+): PatternMicPassResult {
+    const ordered = [...steps].sort((a, b) => a.timeSec - b.timeSec || a.bar - b.bar);
+    const expectedSteps = ordered.length;
+    const compensated = onsetTimesSec.map((onset) => applyInputLatencyCompensation(onset, inputLatencyMs));
+    const used = new Set<number>();
+    let hitSteps = 0;
+
+    for (const step of ordered) {
+        let bestIndex = -1;
+        let bestDistance = Number.POSITIVE_INFINITY;
+        for (let index = 0; index < compensated.length; index += 1) {
+            if (used.has(index)) continue;
+            const onset = compensated[index] ?? 0;
+            if (!evaluateTapTiming(onset, step.timeSec).isHit) continue;
+            const distance = Math.abs(onset - step.timeSec);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestIndex = index;
+            }
+        }
+        if (bestIndex >= 0) {
+            used.add(bestIndex);
+            hitSteps += 1;
+        }
+    }
+
+    const extrasByBar: Record<number, number> = {};
+    for (const step of ordered) {
+        if (extrasByBar[step.bar] === undefined) extrasByBar[step.bar] = 0;
+    }
+    if (ordered.length > 0) {
+        for (let index = 0; index < compensated.length; index += 1) {
+            if (used.has(index)) continue;
+            const onset = compensated[index] ?? 0;
+            let bestDistance = Number.POSITIVE_INFINITY;
+            let bestBar = ordered[0]?.bar ?? 0;
+            for (const step of ordered) {
+                const distance = Math.abs(onset - step.timeSec);
+                if (distance < bestDistance || (distance === bestDistance && step.bar < bestBar)) {
+                    bestDistance = distance;
+                    bestBar = step.bar;
+                }
+            }
+            extrasByBar[bestBar] = (extrasByBar[bestBar] ?? 0) + 1;
+        }
+    }
+
+    const tooManyExtras = Object.values(extrasByBar).some((count) => count > 2);
+    const pass = expectedSteps > 0 && hitSteps / expectedSteps >= 0.8 && !tooManyExtras;
+    return { pass, hitSteps, expectedSteps, extrasByBar };
 }
 
 /**

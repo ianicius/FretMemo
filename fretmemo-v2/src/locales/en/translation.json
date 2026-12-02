@@ -3798,6 +3798,10 @@
             "bar": "Bar {{bar}}",
             "legend": "thumb (p) plays the bass strings (amber); i, m, a are the index, middle and ring fingers (sky); an empty column: the strings ring on; ×: the string is muted in this chord",
             "empty": "No pattern data for this exercise.",
+            "micEnable": "Verify with mic",
+            "micDisable": "Stop mic checking",
+            "micHint": "A verified pass attests the rhythm of the attacks, not which string you played.",
+            "micError": "Microphone unavailable — use the run button.",
             "q": {
                 "fingerP": "thumb (p)",
                 "fingerI": "index (i)",

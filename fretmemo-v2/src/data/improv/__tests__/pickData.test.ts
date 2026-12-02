@@ -24,7 +24,7 @@ describe("fingerstyle plan, phase 1: chord library", () => {
         expect(pickChord("F#m7")).toBeUndefined();
     });
 
-    it("spells every fretted note as a chord member per tonal, with the root on the first bass string", () => {
+    it("spells every sounded note as a chord member per tonal, with the root on the first bass string", () => {
         for (const chord of CHORDS) {
             const parsed = Chord.get(chord.symbol);
             expect(parsed.empty, chord.symbol).toBe(false);
@@ -59,7 +59,7 @@ describe("fingerstyle plan, phase 1: chord library", () => {
         }
     });
 
-    it("uses alternating-bass orders kept on fretted strings", () => {
+    it("uses alternating-bass orders kept on strings the shape plays", () => {
         // Plan section 3's 5-4-6-4 and 4-3-5-3 name strings those shapes mute
         // (string 6 on the A shapes, string 5 on the D shapes) — the thumb's
         // third beat would drop out of resolution. The library keeps the

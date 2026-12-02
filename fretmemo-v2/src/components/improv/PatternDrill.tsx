@@ -10,16 +10,22 @@
  * metronome loop runs a per-step lookahead scheduler with the same policy
  * as lib/improv/click.ts (click.ts itself stays untouched) preceded by a
  * count-in of one bar of the pattern's meter, and a run
- * counts after a full loop at `targetBpm` or faster, self-marked like the
- * voicing drill — no microphone this round, so passes carry the
- * "unverified" badge. Pieces (pieceId) arrive in phase 6 of the plan and
- * render the empty state until then.
+ * counts after a full loop at `targetBpm` or faster. With the mic off, the
+ * self-attest button records only exerciseRuns (recordDrillRun), so the
+ * pass keeps the unverified badge. With the mic on, patternMicPass checks
+ * the rhythm of the attacks — not pitch, and not which string: at least
+ * 80% of the expected steps inside the ok window and at most 2 extra hits
+ * in any bar, after input-latency compensation. A mic pass calls
+ * recordLoopPass once (exerciseRuns and verifiedRuns) and consumes the
+ * earned-run flag so the button cannot record that loop again. A failed
+ * mic check does not auto-record. Pieces (pieceId) arrive in phase 6 of
+ * the plan and render the empty state until then.
  */
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 // Bars, tab cells and board notes are plain expressions: the React compiler memoizes them.
 import { useTranslation } from "react-i18next";
-import { Volume2 } from "lucide-react";
+import { Mic, MicOff, Volume2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -30,6 +36,8 @@ import { getNoteAt } from "@/lib/constants";
 import { normalizeTuning } from "@/lib/tuning";
 import { playChord, playTone } from "@/lib/audio";
 import { getSoundEngineContext } from "@/audio/engine";
+import { rms } from "@/audio/gate";
+import { RmsOnsetDetector } from "@/lib/micLatency";
 import { patternSound, resolvePattern, type PickEvent } from "@/lib/improv/pickPattern";
 import { playSoundSteps } from "@/lib/improv/playSound";
 import { pickChord, type PickChord } from "@/data/improv/pickChords";
@@ -39,10 +47,13 @@ import {
     isExercisePassed,
     isExerciseVerified,
     isNonGating,
+    patternMicPass,
     type ImprovExercise,
     type PatternDrillParams,
+    type PatternMicStep,
 } from "@/data/improv/curriculum";
 import { selectModuleProgress, useImprovStore } from "@/stores/useImprovStore";
+import { useRhythmDojoStore } from "@/stores/useRhythmDojoStore";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 import type { NoteStatus } from "@/types/fretboard";
 import { cn } from "@/lib/utils";
@@ -91,6 +102,9 @@ function buildBarSteps(pattern: PickPattern, chord: PickChord): BarStep[] {
     });
 }
 
+/** Share of the step length during which a second onset cannot fire. */
+const STEP_REFRACTORY_RATIO = 0.45;
+
 /** Triangle click straight to ctx.destination — same policy as lib/improv/click.ts.
  * Returns the oscillator so a pending count-in click can be cancelled on Stop. */
 function scheduleClick(ctx: AudioContext, when: number, accent: boolean): OscillatorNode {
@@ -111,6 +125,8 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
     const { t } = useTranslation();
     const params = exercise.params as PatternDrillParams;
     const recordDrillRun = useImprovStore((state) => state.recordDrillRun);
+    const recordLoopPass = useImprovStore((state) => state.recordLoopPass);
+    const inputLatencyMs = useRhythmDojoStore((state) => state.inputLatencyMs);
     const progress = useImprovStore((state) => selectModuleProgress(state, moduleId));
     const runs = progress.exerciseRuns[exercise.id] ?? 0;
     const passed = isExercisePassed(exercise, progress);
@@ -144,12 +160,19 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
     /** Flat index (bar × stepsPerBar + step) of the sounding step; null when stopped. */
     const [currentStep, setCurrentStep] = useState<number | null>(null);
     const [runEarned, setRunEarned] = useState(false);
+    const [micOn, setMicOn] = useState(false);
+    const [micError, setMicError] = useState(false);
 
     const bpmRef = useRef(bpm);
     useEffect(() => { bpmRef.current = bpm; }, [bpm]);
     // The toggle takes effect mid-loop: the scheduler reads the latest flag without a restart.
     const thumbOnlyRef = useRef(thumbOnly);
     useEffect(() => { thumbOnlyRef.current = thumbOnly; }, [thumbOnly]);
+    const micOnRef = useRef(false);
+    useEffect(() => { micOnRef.current = micOn; }, [micOn]);
+    const inputLatencyRef = useRef(inputLatencyMs);
+    useEffect(() => { inputLatencyRef.current = inputLatencyMs; }, [inputLatencyMs]);
+    const playingRef = useRef(false);
 
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const clockRef = useRef<{ now(): number } | null>(null);
@@ -159,19 +182,124 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
     const timersRef = useRef<number[]>([]);
     const countInNodesRef = useRef<OscillatorNode[]>([]);
     const listenCancelRef = useRef<(() => void) | null>(null);
+    const captureTokenRef = useRef(0);
+    const frameRef = useRef(0);
+    const streamRef = useRef<MediaStream | null>(null);
+    const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+    const analyserRef = useRef<AnalyserNode | null>(null);
+    const detectorRef = useRef<RmsOnsetDetector | null>(null);
+    const loopStepsRef = useRef<PatternMicStep[]>([]);
+    const loopOnsetsRef = useRef<number[]>([]);
+    /** Audio-clock time of this loop's first pattern step. Count-in onsets before it are dropped. */
+    const patternStartRef = useRef(Number.POSITIVE_INFINITY);
 
     const clearTimers = () => {
         for (const id of timersRef.current) window.clearTimeout(id);
         timersRef.current = [];
     };
 
+    const releaseMicGraph = () => {
+        captureTokenRef.current += 1;
+        window.cancelAnimationFrame(frameRef.current);
+        frameRef.current = 0;
+        streamRef.current?.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        try {
+            sourceRef.current?.disconnect();
+        } catch {
+            // Already disconnected.
+        }
+        sourceRef.current = null;
+        analyserRef.current = null;
+    };
+
+    const stopMicCapture = () => {
+        releaseMicGraph();
+        detectorRef.current = null;
+    };
+
+    /** Analyser on the scheduler's AudioContext so onset times share its clock. */
+    const startMicCapture = () => {
+        releaseMicGraph();
+        const token = captureTokenRef.current;
+        if (!micOnRef.current || !playingRef.current) return;
+        if (!detectorRef.current) {
+            detectorRef.current = new RmsOnsetDetector({
+                refractorySec: stepSeconds(bpmRef.current) * STEP_REFRACTORY_RATIO,
+            });
+        }
+        void (async () => {
+            let stream: MediaStream;
+            try {
+                if (!navigator.mediaDevices?.getUserMedia) throw new Error("getUserMedia unavailable");
+                const ctx = getSoundEngineContext();
+                stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        autoGainControl: false,
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                    },
+                });
+                if (token !== captureTokenRef.current || !micOnRef.current || !playingRef.current) {
+                    stream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
+                const source = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 1024;
+                source.connect(analyser);
+                streamRef.current = stream;
+                sourceRef.current = source;
+                analyserRef.current = analyser;
+                setMicError(false);
+                const buffer = new Float32Array(analyser.fftSize);
+                const pump = () => {
+                    if (token !== captureTokenRef.current || !micOnRef.current) return;
+                    const node = analyserRef.current;
+                    const detector = detectorRef.current;
+                    if (!node || !detector) return;
+                    node.getFloatTimeDomainData(buffer);
+                    let now = 0;
+                    try {
+                        now = getSoundEngineContext().currentTime;
+                    } catch {
+                        return;
+                    }
+                    const onset = detector.feed(rms(buffer), now);
+                    if (onset !== null && onset >= patternStartRef.current) {
+                        loopOnsetsRef.current.push(onset);
+                    }
+                    frameRef.current = window.requestAnimationFrame(pump);
+                };
+                frameRef.current = window.requestAnimationFrame(pump);
+            } catch {
+                if (token !== captureTokenRef.current) return;
+                setMicError(true);
+            }
+        })();
+    };
+
     useEffect(() => () => {
         if (intervalRef.current !== null) clearInterval(intervalRef.current);
         clearTimers();
         listenCancelRef.current?.();
+        captureTokenRef.current += 1;
+        window.cancelAnimationFrame(frameRef.current);
+        streamRef.current?.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        try {
+            sourceRef.current?.disconnect();
+        } catch {
+            // Already disconnected.
+        }
+        sourceRef.current = null;
+        analyserRef.current = null;
+        detectorRef.current = null;
     }, []);
 
     const stop = () => {
+        playingRef.current = false;
+        stopMicCapture();
         if (intervalRef.current !== null) {
             clearInterval(intervalRef.current);
             intervalRef.current = null;
@@ -235,6 +363,19 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
             const stepInBar = flat % stepsPerBar;
             const time = nextStepTimeRef.current;
             const delayMs = Math.max(0, Math.round((time - clock.now()) * 1000));
+            // Snapshot the loop that just finished before this step joins the next one.
+            const loopCompleted = flat === 0 && scheduledRef.current > 0;
+            let finishedSteps: PatternMicStep[] | null = null;
+            if (loopCompleted) {
+                finishedSteps = loopStepsRef.current.slice();
+                loopStepsRef.current = [];
+            }
+            const expected = Object.values(bars[barIndex]?.steps?.[stepInBar]?.events ?? {})
+                .filter((event) => !thumbOnlyRef.current || event.finger === "p");
+            // A pinch is one hit. A ring, a muted step, or a finger step in thumb-first mode is not.
+            if (expected.length > 0) {
+                loopStepsRef.current.push({ timeSec: time, bar: barIndex });
+            }
             scheduleStepPlucks(barIndex, stepInBar, delayMs);
             if (audioRef.current) {
                 try {
@@ -243,12 +384,24 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
                     // Audio unavailable — visual practice still works.
                 }
             }
-            // The loop completed when the scheduler wraps to step 0 after a full pass.
-            const loopCompleted = flat === 0 && scheduledRef.current > 0;
             scheduledRef.current += 1;
             const timer = window.setTimeout(() => {
                 setCurrentStep(flat);
-                if (loopCompleted) setRunEarned(bpmRef.current >= params.targetBpm);
+                if (!loopCompleted || finishedSteps === null) return;
+                const endSec = time;
+                const startSec = finishedSteps.reduce((min, step) => Math.min(min, step.timeSec), endSec);
+                const onsets = loopOnsetsRef.current.filter((onset) => onset >= startSec && onset < endSec);
+                loopOnsetsRef.current = loopOnsetsRef.current.filter((onset) => onset >= endSec);
+                const earned = bpmRef.current >= params.targetBpm;
+                if (earned && micOnRef.current) {
+                    const result = patternMicPass(finishedSteps, onsets, inputLatencyRef.current);
+                    if (result.pass) {
+                        recordLoopPass(moduleId, exercise.id, undefined, true);
+                        setRunEarned(false);
+                        return;
+                    }
+                }
+                setRunEarned(earned);
             }, delayMs);
             timersRef.current.push(timer);
             nextStepTimeRef.current += stepSeconds(bpmRef.current);
@@ -257,6 +410,7 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
 
     const start = () => {
         stop();
+        playingRef.current = true;
         listenCancelRef.current?.();
         listenCancelRef.current = null;
         let clock: { now(): number } | null = null;
@@ -270,7 +424,10 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
             clock = { now: () => performance.now() / 1000 };
         }
         clockRef.current = clock;
-        if (!clock) return;
+        if (!clock) {
+            playingRef.current = false;
+            return;
+        }
         // Count-in (plan 5.2 "odliczanie, potem pętla"): one bar of the pattern's meter —
         // meterBeats clicks at the current bpm, accent on the first — then the loop begins.
         // Scheduled through this component's click policy instead of playCountInClicks so
@@ -292,9 +449,16 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
             }
         }
         nextStepTimeRef.current = countInEnd;
+        loopStepsRef.current = [];
+        loopOnsetsRef.current = [];
+        patternStartRef.current = countInEnd;
+        detectorRef.current = new RmsOnsetDetector({
+            refractorySec: stepSeconds(bpmRef.current) * STEP_REFRACTORY_RATIO,
+        });
         setPlaying(true);
         intervalRef.current = setInterval(() => tick(), 25);
         tick();
+        if (micOnRef.current) startMicCapture();
     };
 
     /** Tempo changes take effect on the next step; dropping below the target revokes the earned run. */
@@ -302,6 +466,11 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
         setBpm(value);
         bpmRef.current = value;
         if (value < params.targetBpm) setRunEarned(false);
+        if (playingRef.current && micOnRef.current) {
+            detectorRef.current = new RmsOnsetDetector({
+                refractorySec: stepSeconds(value) * STEP_REFRACTORY_RATIO,
+            });
+        }
     };
 
     const handleRun = () => {
@@ -368,7 +537,31 @@ export function PatternDrill({ moduleId, exercise }: PatternDrillProps) {
                     />
                     <Label htmlFor={`${exercise.id}-thumb`} className="text-xs">{t("improv.pick.thumbOnly")}</Label>
                 </div>
+                <Button
+                    type="button"
+                    size="sm"
+                    variant={micOn ? "secondary" : "outline"}
+                    onClick={() => {
+                        const next = !micOn;
+                        micOnRef.current = next;
+                        setMicOn(next);
+                        setMicError(false);
+                        if (!next) {
+                            stopMicCapture();
+                            return;
+                        }
+                        if (playingRef.current) startMicCapture();
+                    }}
+                >
+                    {micOn ? <MicOff className="mr-2 h-4 w-4" /> : <Mic className="mr-2 h-4 w-4" />}
+                    {micOn ? t("improv.pick.micDisable") : t("improv.pick.micEnable")}
+                </Button>
             </div>
+            {micOn && (
+                <p className="text-xs text-muted-foreground">
+                    {micError ? t("improv.pick.micError") : t("improv.pick.micHint")}
+                </p>
+            )}
 
             {activeBar ? (
                 <>
