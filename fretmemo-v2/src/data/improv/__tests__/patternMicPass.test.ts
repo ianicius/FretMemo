@@ -86,4 +86,39 @@ describe("patternMicPass", () => {
         expect(patternMicPass([], [], 0).pass).toBe(false);
         expect(patternMicPass([], [0.25, 0.75], 0).pass).toBe(false);
     });
+
+    it("passes 4 of 5 exact onsets with no extras", () => {
+        const steps: PatternMicStep[] = [0, 0.5, 1, 1.5, 2].map((timeSec) => ({ timeSec, bar: 0 }));
+        const result = patternMicPass(steps, [0, 0.5, 1, 1.5], 0);
+        expect(result.pass).toBe(true);
+        expect(result.hitSteps).toBe(4);
+        expect(result.expectedSteps).toBe(5);
+        expect(result.extrasByBar).toEqual({ 0: 0 });
+    });
+
+    it("fails 7 of 9 exact onsets with no extras", () => {
+        const steps: PatternMicStep[] = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((timeSec) => ({
+            timeSec,
+            bar: 0,
+        }));
+        const result = patternMicPass(steps, [0, 0.5, 1, 1.5, 2, 2.5, 3], 0);
+        expect(result.pass).toBe(false);
+        expect(result.hitSteps).toBe(7);
+        expect(result.expectedSteps).toBe(9);
+        expect(result.extrasByBar).toEqual({ 0: 0 });
+    });
+
+    it("passes when every onset is 0.139 s late and latency is 0", () => {
+        const onsets = EIGHT_STEPS.map((step) => step.timeSec + 0.139);
+        const result = patternMicPass(EIGHT_STEPS, onsets, 0);
+        expect(result.pass).toBe(true);
+        expect(result.hitSteps).toBe(8);
+    });
+
+    it("fails with no hits when the same eight onsets are 0.141 s late and latency is 0", () => {
+        const onsets = EIGHT_STEPS.map((step) => step.timeSec + 0.141);
+        const result = patternMicPass(EIGHT_STEPS, onsets, 0);
+        expect(result.pass).toBe(false);
+        expect(result.hitSteps).toBe(0);
+    });
 });
