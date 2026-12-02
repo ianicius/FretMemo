@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PICK_PIECES } from "../pickPieces";
-import { pieceSound } from "@/lib/improv/pickPattern";
+import { openStringMidi, pieceSound } from "@/lib/improv/pickPattern";
 
 /**
  * Approved repertoire (fingerstyle plan section 3, owner list 2026-11-23,
@@ -24,6 +24,61 @@ const FORBIDDEN = [
     ["Freight", "Train"].join(" "),
     ["Dust", "in", "the", "Wind"].join(" "),
     ["Windy", "and", "Warm"].join(" "),
+];
+
+/** Melody midi in order. A ring is skipped. A pinch keeps the string 1 or 2 pluck. */
+function melodyMidis(id: string): number[] {
+    const piece = PICK_PIECES[id];
+    if (piece === undefined) throw new Error(`missing piece ${id}`);
+    const midis: number[] = [];
+    for (const bar of piece.bars) {
+        for (const step of bar) {
+            if (step === null) continue;
+            for (const [, string, fret] of step) {
+                if (string === 1 || string === 2) midis.push(openStringMidi(string) + fret);
+            }
+        }
+    }
+    return midis;
+}
+
+const SUSANNA_MELODY = [
+    64, 67, 67, 69, 67, 64, 60, 62,
+    64, 64, 62, 60, 62, 62, 62, 62,
+    64, 67, 67, 69, 67, 64, 60, 62,
+    64, 64, 62, 62, 60, 60, 60, 60,
+    65, 65, 65, 65, 69, 69, 69, 69,
+    67, 67, 64, 60, 62, 62, 62, 62,
+    64, 67, 67, 69, 67, 64, 60, 62,
+    64, 64, 62, 62, 60, 60, 60, 60,
+];
+
+const WILDWOOD_MELODY = [
+    67, 67, 69, 72, 64, 64, 65, 64, 62, 62, 64, 62, 67, 67, 67, 67,
+    67, 67, 69, 72, 64, 64, 65, 64, 62, 62, 64, 62, 67, 67, 67, 67,
+    67, 72, 76, 76, 76, 74, 72, 72, 67, 67, 69, 69, 72, 69, 67, 67, 67, 67,
+    64, 65, 67, 67, 69, 72, 64, 64, 65, 64, 62, 62, 64, 62, 67, 67, 67, 67,
+];
+
+const SCARBOROUGH_MELODY = [
+    64, 64, 64,
+    59, 59, 59,
+    66, 67, 66,
+    64, 64, 64,
+    64, 59, 74,
+    76, 76, 74,
+    59, 73, 69,
+    59, 59, 59,
+    59, 59, 76,
+    76, 76, 76,
+    74, 74, 59,
+    59, 69, 67,
+    66, 62, 62,
+    62, 62, 62,
+    64, 64, 59,
+    69, 69, 67,
+    66, 64, 62,
+    64, 64, 64,
 ];
 
 function walkSource(dir: string): string[] {
@@ -101,6 +156,18 @@ describe("PickPiece repertoire (fingerstyle plan, phase 6)", () => {
                 expect(step.midis.length, `${piece.id} step ${index}`).toBe(plucks.length);
             });
         }
+    });
+
+    it("sounds Aguado bar 11 step 1 as C3", () => {
+        const aguado = PICK_PIECES["aguado-estudio-am"];
+        expect(aguado.bars[10][0]).toEqual([["p", 5, 3]]);
+        expect(pieceSound(aguado, 0.25)[80].midis).toEqual([48]);
+    });
+
+    it("plays the Foster, Webster, and Scarborough melodies", () => {
+        expect(melodyMidis("oh-susanna")).toEqual(SUSANNA_MELODY);
+        expect(melodyMidis("wildwood-flower")).toEqual(WILDWOOD_MELODY);
+        expect(melodyMidis("scarborough-fair")).toEqual(SCARBOROUGH_MELODY);
     });
 
     it("does not name a forbidden copyrighted title anywhere under src or locales", () => {

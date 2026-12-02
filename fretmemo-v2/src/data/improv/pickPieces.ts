@@ -1,8 +1,8 @@
 /**
  * Fingerstyle plan, phase 6: the eight approved pieces for the pattern-drill
  * engine. Pitches of the three etudes are the written bars of the reference
- * scores (repeats stay folded). Folk settings are original open-position
- * arrangements. Right-hand letters are not taken from a printed edition:
+ * scores (repeats stay folded). Folk settings are original arrangements
+ * inside fret 12. Right-hand letters are not taken from a printed edition:
  * thumb on strings 6–4, i on 3, m on 2, a on 1. A later attack on the same
  * melody string, with no ring between, takes the other of i and m. A ring
  * starts that assignment again.
@@ -90,20 +90,26 @@ const GRACE = [
     "5:3+2:1 2:1 -",
 ];
 
-/** Scarborough Fair, traditional melody only, one verse in open A minor. */
+/** Scarborough Fair, one verse in E dorian. Bass pinches beat 1: Em, or G or D. */
 const SCARBOROUGH = [
-    "5:0+1:0 2:3 2:1",
-    "5:0+2:3 1:0 1:3",
-    "5:0+1:0 2:3 2:1",
-    "5:0+1:5 1:8 1:10",
-    "5:0+1:0 2:3 2:1",
-    "5:0+1:5 - -",
-    "5:0+1:0 1:3 1:0",
-    "5:0+2:3 2:1 2:3",
-    "5:0+1:0 - -",
-    "5:0+1:5 1:8 1:10",
-    "5:0+1:12 1:10 1:5",
-    "5:0+1:5 - -",
+    "6:0+1:0 1:0 1:0",
+    "6:0+2:0 2:0 2:0",
+    "6:0+1:2 1:3 1:2",
+    "6:0+1:0 1:0 1:0",
+    "4:0+1:0 2:0 1:10",
+    "4:0+1:12 1:12 1:10",
+    "6:0+2:0 1:9 1:5",
+    "6:0+2:0 2:0 2:0",
+    "6:0+2:0 2:0 1:12",
+    "6:0+1:12 1:12 1:12",
+    "4:0+1:10 1:10 2:0",
+    "6:3+2:0 1:5 1:3",
+    "4:0+1:2 2:3 2:3",
+    "4:0+2:3 2:3 2:3",
+    "6:0+1:0 1:0 2:0",
+    "6:3+1:5 1:5 1:3",
+    "4:0+1:2 1:0 2:3",
+    "6:0+1:0 1:0 1:0",
 ];
 
 /**
@@ -151,27 +157,28 @@ const AGUADO_B6 = "4:3 2:3 1:1 2:3 4:0 2:3 1:1 2:3";
 const AGUADO_B7 = "4:2 2:1 1:0 2:1 3:1 2:0 1:0 2:0";
 const AGUADO_B8 = "3:2 2:1 1:0 2:1 5:0 - - -";
 const AGUADO_B10 = "3:0 2:0 1:1 2:0 6:3 2:0 1:1 2:0";
-const AGUADO_B11 = "5:2 2:1 1:0 2:1 4:2 2:1 1:0 2:1";
+const AGUADO_B11 = "5:3 2:1 1:0 2:1 4:2 2:1 1:0 2:1";
 const AGUADO_B13 = "5:3 2:1 1:0 2:1 5:2 2:3 1:0 2:3";
 const AGUADO_B14 = "5:0 2:1 1:0 2:1 5:3 2:1 1:0 2:1";
 const AGUADO_B15 = "4:0 2:0 1:1 2:1 4:2 2:3 1:0 2:3";
 
 /** Oh! Susanna, one verse in C. Travis eighths; chords are only C, F and G. */
-const SUSANNA_C1 = "5:3+2:1 1:0 4:2+1:0 1:3 5:3+1:3 2:1 4:2+1:3 1:0";
-const SUSANNA_F_A = "4:3+1:5 2:1 5:3+1:5 3:2 4:3+1:3 1:1 5:3+1:1 3:2";
-const SUSANNA_C3 = "5:3+1:0 1:3 4:2+1:3 2:1 5:3+1:3 1:0 4:2+1:0 2:1";
-const SUSANNA_G_D = "6:3+2:3 1:3 4:0+2:3 3:0 5:2+2:0 1:3 4:0+2:3 3:0";
-const SUSANNA_G_B = "6:3+2:0 1:3 4:0+2:3 3:0 5:2+2:3 1:3 4:0+2:0 3:0";
-const SUSANNA_F_C = "4:3+1:1 3:2 5:3+1:5 2:1 4:3+1:5 1:1 5:3+2:1 3:2";
-const SUSANNA_C8 = "5:3+1:0 1:3 4:2+2:3 2:1 5:3+2:1 1:0 4:2+2:1 1:3";
+const SUSANNA_B1 = "5:3+1:0 1:3 4:2+1:3 1:5 5:3+1:3 1:0 4:2+2:1 2:3";
+const SUSANNA_B2 = "5:3+1:0 1:0 4:2+2:3 2:1 6:3+2:3 2:3 4:0+2:3 2:3";
+const SUSANNA_B4 = "5:3+1:0 1:0 4:2+2:3 2:3 5:3+2:1 2:1 4:2+2:1 2:1";
+const SUSANNA_B5 = "4:3+1:1 1:1 5:3+1:1 1:1 4:3+1:5 1:5 5:3+1:5 1:5";
+const SUSANNA_B6 = "5:3+1:3 1:3 4:2+1:0 2:1 6:3+2:3 2:3 4:0+2:3 2:3";
+const SUSANNA_B8 = "5:3+1:0 1:0 6:3+2:3 2:3 5:3+2:1 2:1 4:2+2:1 2:1";
 
 /** I'll Twine 'Mid the Ringlets (1860), one verse in C. Same Travis texture; not a later commercial arrangement. */
-const WILDWOOD_1 = "5:3+1:0 2:1 4:2+1:3 1:0 5:3+1:3 2:1 4:2+1:5 1:3";
-const WILDWOOD_2 = "5:3+1:3 1:0 4:2+1:0 2:1 5:3+2:3 1:0 4:2+2:1 1:3";
-const WILDWOOD_3 = "4:3+1:5 3:2 5:3+1:5 1:1 4:3+1:3 2:1 5:3+1:1 3:2";
-const WILDWOOD_4 = "5:3+1:0 2:1 4:2+1:3 1:0 5:3+1:5 2:1 4:2+1:3 1:0";
-const WILDWOOD_7 = "4:3+1:1 3:2 5:3+1:5 2:1 4:3+1:3 1:1 5:3+1:1 3:2";
-const WILDWOOD_8 = "5:3+1:0 2:1 4:2+2:3 1:3 5:3+2:1 1:0 4:2+2:1 1:3";
+const WILDWOOD_A1 = "5:3+1:3 1:3 4:2+1:5 1:8 5:3+1:0 1:0 4:2+1:1 1:0";
+const WILDWOOD_A2 = "6:3+2:3 2:3 4:0+1:0 2:3 5:3+1:3 1:3 4:2+1:3 1:3";
+const WILDWOOD_B1 = "- - 5:3+1:3 1:8 4:2+1:12 1:12 5:3+1:12 1:10";
+const WILDWOOD_B2 = "5:3+1:8 1:8 4:2+1:3 1:3 4:3+1:5 1:5 5:3+1:8 1:5";
+const WILDWOOD_END = "5:3+1:3 1:3 4:2+1:3 1:3 - - - -";
+const WILDWOOD_A3 = "5:3+1:0 1:1 4:2+1:3 1:3 5:3+1:5 1:8 4:2+1:0 1:0";
+/** Two rings keep the last A on the pitch list; the pickup is already in bar 8. */
+const WILDWOOD_A4 = "5:3+1:1 1:0 - - 6:3+2:3 2:3 4:0+1:0 2:3";
 
 export const PICK_PIECES: Record<string, PickPiece> = {
     "ode-to-joy": piece("ode-to-joy", [4, 4], 8, ODE, "trad."),
@@ -190,9 +197,10 @@ export const PICK_PIECES: Record<string, PickPiece> = {
         AGUADO_B1, AGUADO_B10, AGUADO_B11, AGUADO_B10, AGUADO_B13, AGUADO_B14, AGUADO_B15, AGUADO_B8,
     ], "Dionisio Aguado, Estudio in A minor"),
     "oh-susanna": piece("oh-susanna", [4, 4], 8, [
-        SUSANNA_C1, SUSANNA_F_A, SUSANNA_C3, SUSANNA_G_D, SUSANNA_C1, SUSANNA_G_B, SUSANNA_F_C, SUSANNA_C8,
+        SUSANNA_B1, SUSANNA_B2, SUSANNA_B1, SUSANNA_B4, SUSANNA_B5, SUSANNA_B6, SUSANNA_B1, SUSANNA_B8,
     ], "Stephen Foster, 1848"),
     "wildwood-flower": piece("wildwood-flower", [4, 4], 8, [
-        WILDWOOD_1, WILDWOOD_2, WILDWOOD_3, WILDWOOD_4, SUSANNA_G_D, SUSANNA_C3, WILDWOOD_7, WILDWOOD_8,
-    ], "trad."),
+        WILDWOOD_A1, WILDWOOD_A2, WILDWOOD_A1, WILDWOOD_A2, WILDWOOD_B1, WILDWOOD_B2, WILDWOOD_END,
+        WILDWOOD_A3, WILDWOOD_A4, WILDWOOD_END,
+    ], "Joseph P. Webster, 1860"),
 };
